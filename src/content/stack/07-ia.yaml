@@ -1,0 +1,12 @@
+orden: 7
+area:
+  es: IA aplicada
+  en: Applied AI
+trabajo:
+  - "Amazon Bedrock"
+  - "Tool calling"
+  - "Gemini API"
+  - "LLM evals"
+duoc:
+  - "TensorFlow · Keras"
+personal: []

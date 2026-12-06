@@ -1,0 +1,63 @@
+---
+/**
+ * Matriz "qué uso y dónde lo aprendí": una fila por área y una columna por contexto.
+ * En pantallas chicas cada área se apila con sus tres bloques rotulados.
+ */
+import { getCollection } from 'astro:content';
+import type { Lang } from '@/i18n/ui';
+import { useT } from '@/i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+
+const areas = (await getCollection('stack')).sort((a, b) => a.data.orden - b.data.orden);
+const columnas = [
+  { clave: 'trabajo', titulo: t('stack.trabajo') },
+  { clave: 'duoc', titulo: t('stack.duoc') },
+  { clave: 'personal', titulo: t('stack.personal') },
+] as const;
+---
+
+<p class="mb-8 max-w-[60ch] text-soft">{t('stack.intro')}</p>
+
+<div class="frame">
+  <div
+    class="hidden grid-cols-[11rem_repeat(3,minmax(0,1fr))] border-b border-line-strong lg:grid"
+    aria-hidden="true"
+  >
+    <span class="label px-5 py-3">{t('stack.area')}</span>
+    {columnas.map((c) => <span class="label border-l border-line px-5 py-3">{c.titulo}</span>)}
+  </div>
+
+  {
+    areas.map((area) => (
+      <section class="grid border-b border-line last:border-b-0 lg:grid-cols-[11rem_repeat(3,minmax(0,1fr))]">
+        <h3 class="stretch-display px-5 pt-5 text-lg lg:py-5 lg:text-base">{area.data.area[lang]}</h3>
+        {columnas.map((c) => {
+          const items = area.data[c.clave];
+          return (
+            <div class="px-5 py-3 last:pb-5 lg:border-l lg:border-line lg:py-5">
+              <p class="label mb-2 lg:sr-only">{c.titulo}</p>
+              {items.length > 0 ? (
+                <ul class="flex flex-wrap gap-1.5">
+                  {items.map((item) => (
+                    <li class="chip">{item}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="mono text-faint">
+                  <span aria-hidden="true">—</span>
+                  <span class="sr-only">{t('stack.ninguno')}</span>
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </section>
+    ))
+  }
+</div>

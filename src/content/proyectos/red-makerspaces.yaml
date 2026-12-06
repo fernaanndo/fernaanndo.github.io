@@ -1,0 +1,347 @@
+orden: 2
+destacado: true
+anonimizado: true
+ruta:
+  es: plataforma-red-de-makerspaces
+  en: makerspace-network-platform
+titulo:
+  es: Plataforma web para una red de makerspaces escolares
+  en: Web platform for a school makerspace network
+resumen:
+  es: >-
+    Plataforma donde estudiantes de una red de liceos publican y comparten sus proyectos de
+    fabricación digital, con visor 3D, moderación y roles. La desarrollé casi completa y la
+    migré de Supabase a AWS: Amplify, RDS, S3 con CloudFront y SES.
+  en: >-
+    A platform where students from a school network publish and share their digital
+    fabrication projects, with a 3D viewer, moderation and roles. I built nearly all of it
+    and migrated it from Supabase to AWS: Amplify, RDS, S3 with CloudFront and SES.
+origen: trabajo
+tipos: [web, backend, cloud]
+estado: produccion
+periodo:
+  inicio: "2025-12"
+rol:
+  es: Desarrollador principal y mantenedor. Full stack y nube
+  en: Lead developer and maintainer. Full stack and cloud
+equipo:
+  es: Principalmente yo. El rediseño visual más reciente lo hizo otra persona del equipo
+  en: Mostly me. The latest visual redesign was done by another team member
+etiquetas: [Next.js, TypeScript, PostgreSQL, Prisma, AWS Amplify, Playwright]
+stack:
+  - grupo: { es: Frontend, en: Frontend }
+    items: [Next.js 15, React 19, TypeScript, Tailwind CSS 4, Three.js]
+  - grupo: { es: Backend y datos, en: Backend and data }
+    items: [PostgreSQL, Prisma 6, Auth.js v5, React Email, sharp]
+  - grupo: { es: Nube, en: Cloud }
+    items: [AWS Amplify Hosting, Amazon RDS, Amazon S3, Amazon CloudFront, Amazon SES, IAM]
+  - grupo: { es: Calidad, en: Quality }
+    items: [Vitest, Playwright, GitHub Actions, ESLint, Docker Compose]
+contexto:
+  es: >-
+    Una red de liceos técnico-profesionales tiene talleres de fabricación digital
+    (makerspaces) donde los estudiantes diseñan, imprimen en 3D y arman prototipos.
+    Faltaba un lugar común para guardar, mostrar y descargar esos proyectos.
+
+
+    Soy el desarrollador principal y quien mantiene el repositorio: modelo de datos,
+    autenticación y roles, API, interfaz, visor 3D, correo, pruebas, CI y despliegue en
+    AWS. Llevo un año construyéndola y operándola.
+  en: >-
+    A network of technical high schools runs digital fabrication workshops (makerspaces)
+    where students design, 3D print and build prototypes. There was no shared place to
+    store, showcase and download those projects.
+
+
+    I am the lead developer and the repository maintainer: data model, authentication and
+    roles, API, interface, 3D viewer, email, tests, CI and AWS deployment. I have been
+    building and running it for a year.
+problema:
+  es: >-
+    La mayoría de los usuarios son estudiantes de entre 14 y 18 años, así que no basta
+    con un repositorio de archivos. Hay que controlar quién ve cada proyecto (solo el
+    liceo, toda la red o público), moderar antes de publicar y guardar la menor cantidad
+    posible de datos personales.
+
+
+    Además, los archivos pesan: modelos 3D de hasta 50 MB que no deberían pasar por un
+    servidor SSR serverless.
+  en: >-
+    Most users are students aged 14 to 18, so a plain file repository is not enough. Each
+    project needs controlled visibility (school only, whole network or public), moderation
+    before publishing, and as little personal data stored as possible.
+
+
+    The files are also heavy: 3D models of up to 50 MB that should never travel through a
+    serverless SSR server.
+solucion:
+  - es: >-
+      Un monolito **Next.js 15** con App Router: Server Components que consultan
+      PostgreSQL con **Prisma** (20 modelos y 22 migraciones versionadas) y una API con 29
+      handlers.
+    en: >-
+      A **Next.js 15** monolith on the App Router: Server Components querying PostgreSQL
+      through **Prisma** (20 models and 22 versioned migrations) and an API with 29
+      handlers.
+  - es: >-
+      Inicio de sesión con Google, asignación automática de liceo según el dominio del
+      correo y **cuatro roles**, con protección en el middleware y guardas en la API.
+    en: >-
+      Google sign-in, automatic school assignment based on the email domain and **four
+      roles**, enforced in the middleware and by guards in the API.
+  - es: >-
+      Publicación de proyectos con imágenes y archivos 3D, tres niveles de visibilidad y
+      **moderación**: tanto los proyectos nuevos como las ediciones de los ya aprobados
+      pasan por revisión.
+    en: >-
+      Project publishing with images and 3D files, three visibility levels and
+      **moderation**: both new projects and edits to approved ones go through review.
+  - es: >-
+      Visor 3D en el navegador para STL, OBJ y 3MF con Three.js, con controles táctiles en
+      móviles.
+    en: >-
+      An in-browser 3D viewer for STL, OBJ and 3MF built with Three.js, with touch
+      controls on mobile.
+  - es: >-
+      Subida directa del navegador a S3 con URL prefirmadas, lista blanca de tipos por
+      destino, recodificación de imágenes a WebP y un registro de a quién pertenece cada
+      archivo.
+    en: >-
+      Direct browser-to-S3 uploads through presigned URLs, a per-destination allowlist of
+      file types, image re-encoding to WebP and a record of who owns each file.
+  - es: >-
+      Flujos de ingreso: un formulario público para que un liceo pida sumarse a la red,
+      invitaciones por correo con vencimiento y activación de cuentas por enlace.
+    en: >-
+      Onboarding flows: a public form for a school to request joining the network, email
+      invitations that expire and account activation by link.
+  - es: >-
+      Correo transaccional con 12 plantillas React Email, desacoplado del proveedor con el
+      patrón Strategy (Amazon SES en producción).
+    en: >-
+      Transactional email with 12 React Email templates, decoupled from the provider
+      through the Strategy pattern (Amazon SES in production).
+  - es: >-
+      Bitácora de auditoría con 23 tipos de acción y eliminación de cuentas en una
+      transacción `Serializable` que conserva los proyectos de forma anónima.
+    en: >-
+      An audit log with 23 action types and account deletion inside a `Serializable`
+      transaction that keeps projects anonymously.
+  - es: >-
+      Recorridos 3D de los talleres a partir de escaneos, con los modelos protegidos por
+      URL firmadas de CloudFront y control de acceso por audiencia.
+    en: >-
+      3D walkthroughs of the workshops built from scans, with the models protected by
+      CloudFront signed URLs and audience-based access control.
+  - es: >-
+      189 pruebas automatizadas: 120 unitarias, 44 de integración de la API y 25 de
+      extremo a extremo con Playwright, con fixtures de sesión por rol.
+    en: >-
+      189 automated tests: 120 unit, 44 API integration and 25 end-to-end with Playwright,
+      with per-role session fixtures.
+decisiones:
+  - titulo:
+      es: Despliegue continuo por rama, con las migraciones en el build
+      en: Per-branch continuous deployment, with migrations in the build
+    texto:
+      es: >-
+        Amplify Hosting publica `main` como producción y `develop` como QA. El build
+        ejecuta `prisma migrate deploy` con una credencial de administración que solo
+        está disponible durante el build, y la aplicación corre con otro usuario de
+        privilegios mínimos. Para llegar ahí adopté Prisma Migrate sobre una base de
+        producción que ya existía (baseline).
+      en: >-
+        Amplify Hosting publishes `main` as production and `develop` as QA. The build
+        runs `prisma migrate deploy` with an admin credential that is only available
+        during the build, while the app runs as a different, least-privilege user.
+        Getting there meant adopting Prisma Migrate on an already existing production
+        database (baselining).
+  - titulo:
+      es: Almacenamiento de QA y producción en cuentas de AWS separadas
+      en: QA and production storage in separate AWS accounts
+    texto:
+      es: >-
+        En Amplify las variables de la app se heredan por rama, así que un ambiente
+        puede terminar apuntando al almacenamiento del otro por una sola variable.
+        Separé el almacenamiento en dos cuentas y reemplacé las llaves estáticas por
+        roles de cómputo por rama.
+      en: >-
+        In Amplify, app-level variables are inherited by every branch, so one environment
+        can end up pointing at the other's storage because of a single variable. I split
+        storage across two accounts and replaced static keys with per-branch compute
+        roles.
+  - titulo:
+      es: Los archivos no pasan por el servidor
+      en: Files never go through the server
+    texto:
+      es: >-
+        El navegador sube directo a S3 con una URL prefirmada y los archivos se sirven por
+        CloudFront. El servidor solo firma, valida el tipo y registra la pertenencia, lo
+        que impide usar o borrar archivos ajenos.
+      en: >-
+        The browser uploads straight to S3 with a presigned URL and files are served
+        through CloudFront. The server only signs, validates the type and records
+        ownership, which prevents using or deleting someone else's files.
+  - titulo:
+      es: Sesiones JWT que se revalidan
+      en: JWT sessions that get revalidated
+    texto:
+      es: >-
+        Con JWT nada vuelve a consultar la base después del inicio de sesión. El token se
+        revalida contra la base cada 5 minutos, para que borrar una cuenta o cambiar un
+        rol tenga efecto de verdad.
+      en: >-
+        With JWTs, nothing checks the database again after sign-in. The token is
+        revalidated against the database every 5 minutes, so deleting an account or
+        changing a role actually takes effect.
+  - titulo:
+      es: Nada que dependa de la sesión se cachea
+      en: Nothing session-dependent is cached
+    texto:
+      es: >-
+        Todas las respuestas que pasan por el middleware salen como no cacheables y la
+        misma regla está versionada a nivel del CDN. Solo se cachean los archivos
+        estáticos con hash en el nombre.
+      en: >-
+        Every response that goes through the middleware is marked as non-cacheable, and
+        the same rule is versioned at the CDN level. Only static files with hashed names
+        are cached.
+  - titulo:
+      es: Privacidad desde el diseño
+      en: Privacy by design
+    texto:
+      es: >-
+        El contador de vistas no guarda IP ni navegador: para los visitantes sin sesión
+        usa un HMAC diario de la IP. Los perfiles de estudiantes no se indexan en
+        buscadores, y levanté el inventario de tratamiento de datos con el que trabaja el
+        área legal para la Ley 21.719.
+      en: >-
+        The view counter stores no IP address or browser: for signed-out visitors it uses
+        a daily HMAC of the IP. Student profiles are kept out of search engines, and I
+        produced the data-processing inventory the legal team works from for Chile's data
+        protection law (Ley 21.719).
+arquitectura:
+  nota:
+    es: >-
+      Tres ambientes: local con Docker Compose, QA en la rama `develop` y producción en
+      `main`, con el almacenamiento de QA y de producción en cuentas de AWS distintas.
+    en: >-
+      Three environments: local with Docker Compose, QA on the `develop` branch and
+      production on `main`, with QA and production storage in different AWS accounts.
+  columnas:
+    - titulo: { es: Fuera de AWS, en: Outside AWS }
+      nodos:
+        - id: github
+          nombre: { es: GitHub, en: GitHub }
+          detalle: { es: "Actions: pruebas por PR", en: "Actions: tests per PR" }
+          tipo: ci
+        - id: navegador
+          nombre: { es: Navegador, en: Browser }
+          detalle: { es: estudiantes · docentes, en: students · teachers }
+          tipo: cliente
+        - id: google
+          nombre: { es: Google OAuth, en: Google OAuth }
+          detalle: { es: inicio de sesión, en: sign-in }
+          tipo: externo
+    - titulo: { es: Borde y cómputo, en: Edge and compute }
+      nodos:
+        - id: amplify
+          nombre: { es: Amplify Hosting, en: Amplify Hosting }
+          detalle: Next.js SSR
+          tipo: computo
+        - id: cloudfront
+          nombre: { es: CloudFront, en: CloudFront }
+          detalle: { es: archivos · URL firmadas, en: files · signed URLs }
+          tipo: borde
+    - titulo: { es: Datos y servicios, en: Data and services }
+      nodos:
+        - id: ses
+          nombre: { es: Amazon SES, en: Amazon SES }
+          detalle: { es: 12 plantillas, en: 12 templates }
+          tipo: servicio
+        - id: rds
+          nombre: { es: RDS PostgreSQL, en: RDS PostgreSQL }
+          detalle: { es: Prisma · 22 migraciones, en: Prisma · 22 migrations }
+          tipo: datos
+        - id: s3
+          nombre: { es: Amazon S3, en: Amazon S3 }
+          detalle: { es: imágenes · modelos 3D, en: images · 3D models }
+          tipo: datos
+  enlaces:
+    - de: github
+      a: amplify
+      etiqueta: { es: build por rama, en: per-branch build }
+      punteado: true
+    - { de: navegador, a: amplify }
+    - { de: navegador, a: cloudfront }
+    - { de: navegador, a: google, punteado: true }
+    - { de: amplify, a: ses }
+    - { de: amplify, a: rds }
+    - de: amplify
+      a: s3
+      etiqueta: { es: URL prefirmadas, en: presigned URLs }
+    - { de: cloudfront, a: s3 }
+resultados:
+  - es: >-
+      En producción, con un ambiente de QA separado y un año de desarrollo continuo.
+    en: >-
+      In production, with a separate QA environment and a year of continuous development.
+  - es: >-
+      Migración de Supabase y Gmail SMTP a AWS (RDS, S3 con CloudFront, SES y Amplify) en
+      tres días.
+    en: >-
+      Migration from Supabase and Gmail SMTP to AWS (RDS, S3 with CloudFront, SES and
+      Amplify) in three days.
+  - es: >-
+      189 pruebas y dos workflows de CI: unitarias y de integración en cada push y pull
+      request a `main` y `develop`, y de extremo a extremo con Playwright en los pull
+      requests hacia `main`.
+    en: >-
+      189 tests and two CI workflows: unit and integration on every push and pull
+      request to `main` and `develop`, and end-to-end with Playwright on pull requests
+      into `main`.
+  - es: >-
+      Base de producción endurecida: usuario de aplicación con privilegios mínimos, SSL
+      forzado, cifrado en reposo y respaldos automáticos.
+    en: >-
+      A hardened production database: least-privilege application user, enforced SSL,
+      encryption at rest and automated backups.
+aprendizajes:
+  - es: >-
+      Con sesiones JWT, borrar una cuenta o cambiar un rol no tiene efecto hasta que el
+      token se revalida. Y el runtime Edge del middleware no puede usar Prisma.
+    en: >-
+      With JWT sessions, deleting an account or changing a role has no effect until the
+      token is revalidated. And the middleware's Edge runtime cannot use Prisma.
+  - es: >-
+      CORS con CloudFront y S3: si el bucket responde con el origen exacto y la clave de
+      caché no incluye `Origin`, la primera respuesta cacheada rompe los demás
+      ambientes. El encabezado se agrega en el borde.
+    en: >-
+      CORS with CloudFront and S3: if the bucket echoes the exact origin and the cache key
+      does not include `Origin`, the first cached response breaks every other
+      environment. The header gets added at the edge instead.
+  - es: >-
+      La vinculación automática de cuentas OAuth por correo es riesgosa. La garantía tiene
+      que estar en un índice único de la base, no solo en el código.
+    en: >-
+      Automatically linking OAuth accounts by email is risky. The guarantee has to live in
+      a unique database index, not only in application code.
+  - es: >-
+      Una URL firmada solo necesita cubrir el inicio de la descarga: un plazo corto reduce
+      la ventana de fuga sin costo para el usuario.
+    en: >-
+      A signed URL only needs to cover the start of the download: a short lifetime
+      shrinks the leak window at no cost to the user.
+  - es: >-
+      Para probar de extremo a extremo una app con inicio de sesión OAuth sirven
+      sesiones de prueba por rol, con fixtures de Playwright.
+    en: >-
+      To end-to-end test an app with OAuth sign-in, per-role test sessions with
+      Playwright fixtures work well.
+  - es: >-
+      Con usuarios menores de edad: guardar solo lo que se usa, seudonimizar la IP y
+      trabajar con el área legal a partir de un inventario de datos real.
+    en: >-
+      With underage users: store only what gets used, pseudonymize the IP and work with
+      the legal team from a real data inventory.

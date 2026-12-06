@@ -1,0 +1,111 @@
+---
+import { getCollection } from 'astro:content';
+import { certificaciones, idiomas } from '@/data/certificaciones';
+import type { Lang } from '@/i18n/ui';
+import { enLinea, fechaCorta, periodoTexto, useT } from '@/i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+
+const items = (await getCollection('formacion')).sort((a, b) => a.data.orden - b.data.orden);
+---
+
+<ol class="flex flex-col">
+  {
+    items.map((item) => {
+      const d = item.data;
+      return (
+        <li class="grid gap-x-10 gap-y-4 border-t border-line py-9 first:border-t-0 first:pt-0 md:grid-cols-[13rem_minmax(0,1fr)]">
+          <div class="flex flex-col gap-1.5">
+            <p class="mono text-ink">{periodoTexto(d.periodo, lang, t('exp.actualidad'))}</p>
+            {d.estado && <p class="label">{d.estado[lang]}</p>}
+          </div>
+
+          <div class="min-w-0">
+            <h3 class="text-[clamp(1.25rem,2.2vw,1.7rem)]">{d.titulo[lang]}</h3>
+            <p class="mono mt-2 text-accent">{d.institucion[lang]}</p>
+            {d.resumen && (
+              <p class="mt-4 max-w-[68ch] text-soft" set:html={enLinea(d.resumen[lang])} />
+            )}
+
+            {d.bloques.length > 0 && (
+              <div class="mt-7 grid gap-x-8 gap-y-7 sm:grid-cols-2">
+                {d.bloques.map((bloque) => (
+                  <section>
+                    <h4 class="label stretch-normal mb-3 border-b border-line pb-2 font-medium tracking-[0.09em] text-soft">
+                      {bloque.titulo[lang]}
+                    </h4>
+                    <ul class="flex flex-col gap-2.5">
+                      {bloque.items.map((ramo) => (
+                        <li class="text-[0.95rem] leading-snug">
+                          <span class="font-semibold text-ink">{ramo.nombre[lang]}</span>
+                          {ramo.detalle && (
+                            <span class="block text-soft" set:html={enLinea(ramo.detalle[lang])} />
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            )}
+          </div>
+        </li>
+      );
+    })
+  }
+</ol>
+
+{
+  (certificaciones.length > 0 || idiomas.length > 0) && (
+    <div class="grid gap-x-10 gap-y-4 border-t border-line pt-9 md:grid-cols-[13rem_minmax(0,1fr)]">
+      <p class="mono text-ink">{t('formacion.extra')}</p>
+      <div class="grid gap-x-8 gap-y-7 sm:grid-cols-2">
+        {certificaciones.length > 0 && (
+          <section>
+            <h3 class="label stretch-normal mb-3 border-b border-line pb-2 font-medium tracking-[0.09em] text-soft">
+              {t('formacion.certificaciones')}
+            </h3>
+            <ul class="flex flex-col gap-2.5">
+              {certificaciones.map((c) => (
+                <li class="text-[0.95rem] leading-snug">
+                  <span class="font-semibold text-ink">{c.nombre}</span>
+                  <span class="block text-soft">
+                    {[c.emisor, c.fecha && fechaCorta(c.fecha, lang)].filter(Boolean).join(' · ')}
+                    {c.url && (
+                      <>
+                        {' · '}
+                        <a href={c.url} class="link" aria-label={`${t('formacion.credencial')}: ${c.nombre}`}>
+                          {t('formacion.credencial')}
+                        </a>
+                      </>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {idiomas.length > 0 && (
+          <section>
+            <h3 class="label stretch-normal mb-3 border-b border-line pb-2 font-medium tracking-[0.09em] text-soft">
+              {t('formacion.idiomas')}
+            </h3>
+            <ul class="flex flex-col gap-2.5">
+              {idiomas.map((i) => (
+                <li class="text-[0.95rem] leading-snug">
+                  <span class="font-semibold text-ink">{i.idioma[lang]}</span>
+                  <span class="block text-soft">{i.nivel[lang]}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,23 @@
+---
+interface Props {
+  id: string;
+  indice: string;
+  titulo: string;
+  nota?: string;
+  class?: string;
+}
+
+const { id, indice, titulo, nota, class: clase } = Astro.props;
+---
+
+<section id={id} aria-labelledby={`${id}-titulo`} class:list={['wrap py-16 md:py-24', clase]}>
+  <header class="mb-10 flex items-end gap-4 md:mb-14">
+    <div class="flex min-w-0 flex-col gap-3">
+      <span class="label text-accent" aria-hidden="true">{indice}</span>
+      <h2 id={`${id}-titulo`} class="text-[clamp(1.75rem,4.6vw,3.25rem)] uppercase">{titulo}</h2>
+    </div>
+    <span class="mb-2 hidden h-px flex-1 bg-line sm:block" aria-hidden="true"></span>
+    {nota && <span class="label mb-1 hidden shrink-0 sm:block">{nota}</span>}
+  </header>
+  <slot />
+</section>

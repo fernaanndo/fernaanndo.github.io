@@ -1,0 +1,200 @@
+orden: 10
+destacado: false
+anonimizado: false
+ruta:
+  es: notificador-de-trenes
+  en: train-schedule-notifier
+titulo:
+  es: Notificador de trenes con ejecución programada en la nube
+  en: Train notifier with scheduled runs in the cloud
+resumen:
+  es: >-
+    Script en Python que consulta el planificador de viajes del operador de trenes, toma
+    los próximos servicios de mi trayecto, detecta alertas de retraso y me envía un
+    correo. Lo programé primero con GitHub Actions y después lo migré a Azure Functions.
+  en: >-
+    A Python script that queries the train operator's trip planner, picks the next
+    services on my route, detects delay alerts and emails me. I first scheduled it with
+    GitHub Actions and then migrated it to Azure Functions.
+origen: personal
+tipos: [automatizacion, cloud]
+estado: archivado
+periodo:
+  inicio: "2026-04"
+  fin: "2026-04"
+rol:
+  es: Autor único
+  en: Sole author
+etiquetas: [Python, BeautifulSoup, GitHub Actions, Azure Functions]
+stack:
+  - grupo: { es: Código, en: Code }
+    items: [Python 3, requests, BeautifulSoup 4, smtplib]
+  - grupo: { es: Ejecución, en: Runtime }
+    items: [GitHub Actions, Azure Functions, OIDC]
+contexto:
+  es: >-
+    Proyecto personal y educativo: viajo en tren y quería saber antes de salir qué
+    servicios vienen y si hay retrasos en mi tramo, sin entrar al sitio cada mañana y
+    cada tarde.
+  en: >-
+    A personal, educational project: I commute by train and wanted to know before leaving
+    which services are coming and whether there are delays on my stretch, without opening
+    the site every morning and every evening.
+problema:
+  es: >-
+    El sitio del operador no avisa: hay que entrar, elegir origen y destino y leer la
+    tabla de horarios.
+
+
+    Además, sus alertas hablan de toda la red, y la mayoría no afecta al tramo propio. Un
+    aviso que suena todos los días por retrasos en otra zona del país deja de leerse.
+  en: >-
+    The operator's site sends no notifications: you have to open it, choose origin and
+    destination and read the timetable.
+
+
+    Its alerts also cover the whole network, and most do not affect your own stretch. A
+    notification that fires every day about delays elsewhere in the country stops being
+    read.
+solucion:
+  - es: >-
+      Un scraper con `requests` y BeautifulSoup que consulta el planificador con origen,
+      destino, fecha y tipo de pasajero, y extrae salida, llegada, duración y precio de
+      cada tren.
+    en: >-
+      A scraper built on `requests` and BeautifulSoup that queries the planner with
+      origin, destination, date and passenger type, and extracts departure, arrival,
+      duration and price for each train.
+  - es: >-
+      Una ventana dinámica: solo los trenes que salen entre la hora de ejecución y dos
+      horas después, con un trayecto para la mañana y otro para la tarde.
+    en: >-
+      A moving window: only trains leaving between run time and two hours later, with one
+      route for the morning and another for the evening.
+  - es: >-
+      Un filtro de alertas por relevancia geográfica, que descarta los avisos que solo
+      nombran otras zonas del país.
+    en: >-
+      An alert filter by geographic relevance, which drops notices that only mention other
+      parts of the country.
+  - es: >-
+      Un correo HTML con la lista de trenes y, cuando corresponde, un bloque de alerta.
+    en: >-
+      An HTML email with the list of trains and, when relevant, an alert block.
+  - es: >-
+      Cinco módulos pequeños (extracción, reglas, configuración, correo y orquestación),
+      con las credenciales, los trayectos y el tipo de pasajero en variables de entorno
+      y una plantilla para que cualquiera lo adapte a sus estaciones.
+    en: >-
+      Five small modules (scraping, rules, configuration, email and orchestration), with
+      credentials, routes and passenger type in environment variables and a template so
+      anyone can adapt it to their own stations.
+  - es: >-
+      Ejecución programada de lunes a viernes: primero con dos cron en **GitHub Actions**
+      y después como una Function App de **Azure Functions** con dos timer triggers,
+      desplegada desde GitHub Actions con identidad federada (OIDC).
+    en: >-
+      Scheduled runs Monday to Friday: first with two crons in **GitHub Actions** and then
+      as an **Azure Functions** app with two timer triggers, deployed from GitHub Actions
+      with federated identity (OIDC).
+decisiones:
+  - titulo:
+      es: Separar extracción, reglas y aviso
+      en: Keeping scraping, rules and notification apart
+    texto:
+      es: >-
+        La extracción vive en un módulo, las reglas (ventana horaria y filtro de alertas)
+        en otro y el envío en un tercero. Si el HTML del sitio cambia, el arreglo queda
+        acotado al primero.
+      en: >-
+        Scraping lives in one module, the rules (time window and alert filter) in another
+        and delivery in a third. If the site's HTML changes, the fix stays confined to the
+        first.
+  - titulo:
+      es: El mismo código, dos formas de programarlo
+      en: The same code, two ways to schedule it
+    texto:
+      es: >-
+        Partió como un workflow con dos cron y los datos sensibles en secretos del
+        repositorio. La migración a Azure Functions envolvió la misma función en dos timer
+        triggers del modelo de programación v2 de Python, sin tocar la lógica.
+      en: >-
+        It began as a workflow with two crons and the sensitive values in repository
+        secrets. The move to Azure Functions wrapped the same function in two timer
+        triggers of the Python v2 programming model, without touching the logic.
+arquitectura:
+  columnas:
+    - titulo: { es: Disparador, en: Trigger }
+      nodos:
+        - id: cron
+          nombre: { es: GitHub Actions, en: GitHub Actions }
+          detalle: { es: cron · lunes a viernes, en: cron · Monday to Friday }
+          tipo: ci
+        - id: timer
+          nombre: { es: Azure Functions, en: Azure Functions }
+          detalle: { es: 2 timer triggers, en: 2 timer triggers }
+          tipo: computo
+    - titulo: { es: Script, en: Script }
+      nodos:
+        - id: script
+          nombre: { es: Notificador Python, en: Python notifier }
+          detalle: { es: 5 módulos, en: 5 modules }
+          tipo: computo
+    - titulo: { es: Exterior, en: Outside }
+      nodos:
+        - id: sitio
+          nombre: { es: Planificador de viajes, en: Trip planner }
+          detalle: { es: HTML del operador, en: operator's HTML }
+          tipo: externo
+        - id: correo
+          nombre: { es: Correo, en: Email }
+          detalle: { es: SMTP · HTML, en: SMTP · HTML }
+          tipo: servicio
+  enlaces:
+    - { de: cron, a: script }
+    - { de: timer, a: script }
+    - de: sitio
+      a: script
+      etiqueta: { es: horarios · alertas, en: timetable · alerts }
+    - { de: script, a: correo }
+resultados:
+  - es: >-
+      Siete ejecuciones correctas en GitHub Actions, entre programadas y manuales, del 23
+      al 28 de abril de 2026.
+    en: >-
+      Seven successful runs on GitHub Actions, scheduled and manual, between April 23
+      and 28, 2026.
+  - es: >-
+      Migrado y desplegado en Azure Functions el 28 de abril de 2026, con el despliegue
+      automatizado desde GitHub Actions.
+    en: >-
+      Migrated and deployed to Azure Functions on April 28, 2026, with deployment
+      automated from GitHub Actions.
+  - es: >-
+      337 líneas de Python en cinco módulos, con README, plantilla de configuración,
+      licencia MIT y descargo de responsabilidad.
+    en: >-
+      337 lines of Python in five modules, with a README, a configuration template, an MIT
+      license and a disclaimer.
+aprendizajes:
+  - es: >-
+      Al programar un cron en GitHub Actions hay que traducir la hora de Chile a UTC.
+    en: >-
+      Scheduling a cron in GitHub Actions means translating Chilean time into UTC.
+  - es: >-
+      Llevar un script a serverless con Azure Functions: timer triggers, `host.json` y el
+      modelo de programación v2 de Python.
+    en: >-
+      Taking a script serverless with Azure Functions: timer triggers, `host.json` and the
+      Python v2 programming model.
+  - es: >-
+      Desplegar a Azure desde GitHub Actions con identidad federada (OIDC), sin guardar
+      una contraseña de despliegue.
+    en: >-
+      Deploying to Azure from GitHub Actions with federated identity (OIDC), with no
+      deployment password stored.
+  - es: >-
+      Documentar un proyecto para terceros: README, plantilla de variables, licencia y
+      descargo.
+    en: >-
+      Documenting a project for others: README, variable template, license and disclaimer.

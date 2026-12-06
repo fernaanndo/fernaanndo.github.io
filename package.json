@@ -1,0 +1,32 @@
+{
+  "name": "fernaanndo.github.io",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Portafolio de Fernando Catalán: desarrollo web, móvil y despliegues en la nube.",
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "verificar": "astro check && astro build && node scripts/verificar-anonimato.mjs && node scripts/verificar-cv.mjs",
+    "cv": "astro build && node scripts/generar-cv.mjs",
+    "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.3"
+  }
+}

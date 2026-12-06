@@ -1,0 +1,53 @@
+name: Desplegar en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Permite lanzarlo a mano desde la pestaña Actions.
+  workflow_dispatch:
+
+# Sin permisos por defecto: cada job pide solo lo que usa. El build, que ejecuta el código
+# de las dependencias, no recibe permiso para publicar.
+permissions: {}
+
+# Un solo despliegue a la vez; el que está en curso termina antes de que parta el siguiente.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Revisar y compilar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v7
+        with:
+          # El token no queda guardado en .git/config durante el build.
+          persist-credentials: false
+
+      # Instala con pnpm (lo detecta por el lockfile), corre `pnpm verificar` (tipos,
+      # compilación, revisión de anonimato y vigencia de los PDF del CV) y sube dist/
+      # como artefacto de Pages.
+      - name: Instalar, verificar y compilar
+        uses: withastro/action@v6
+        with:
+          node-version: 24
+          build-cmd: pnpm run verificar
+
+  deploy:
+    name: Publicar
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Desplegar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

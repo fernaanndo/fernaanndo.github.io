@@ -1,0 +1,191 @@
+orden: 1
+titulo:
+  es: Ingeniería en Informática
+  en: Computer Engineering (Ingeniería en Informática)
+institucion:
+  es: Duoc UC
+  en: Duoc UC
+periodo:
+  inicio: "2025"
+estado:
+  es: En curso · cuarto semestre
+  en: In progress · fourth semester
+resumen:
+  es: >-
+    Estudio en jornada vespertina mientras trabajo, y llevo a los proyectos de la carrera
+    lo que uso a diario: despliegue continuo, pruebas automatizadas y repositorios con
+    ramas y pull requests.
+  en: >-
+    I study in the evening program while working, and I bring to course projects what I
+    use every day: continuous deployment, automated tests and repositories with branches
+    and pull requests.
+bloques:
+  - titulo:
+      es: Desarrollo web y backend
+      en: Web and backend development
+    items:
+      - nombre:
+          es: Desarrollo Fullstack II
+          en: Full Stack Development II
+        detalle:
+          es: >-
+            HTML, CSS y JavaScript, TypeScript, React con pruebas unitarias, Spring Boot,
+            API REST con JWT, Swagger e integración entre frontend y backend. El proyecto
+            del semestre fue una tienda en línea que dejé desplegada en Azure.
+          en: >-
+            HTML, CSS and JavaScript, TypeScript, React with unit tests, Spring Boot, REST
+            APIs with JWT, Swagger and frontend-backend integration. The semester project
+            was an online store that I left deployed on Azure.
+      - nombre:
+          es: Desarrollo Fullstack I
+          en: Full Stack Development I
+        detalle:
+          es: >-
+            API REST con Spring Boot, JPA y validación sobre Oracle. El proyecto final, en
+            pareja, fueron dos microservicios para el triage de un hospital ficticio: uno
+            clasifica pacientes y el otro administra camas, y si el servicio de camas no
+            responde, el paciente queda en lista de espera en vez de fallar. Con Swagger y
+            43 pruebas unitarias.
+          en: >-
+            REST APIs with Spring Boot, JPA and validation on Oracle. The final project,
+            done with a partner, was two microservices for triage at a fictional
+            hospital: one classifies patients and the other manages beds, and if the bed
+            service does not answer, the patient goes on a waiting list instead of the
+            request failing. With Swagger and 43 unit tests.
+      - nombre:
+          es: Ingeniería de Software
+          en: Software Engineering
+        detalle:
+          es: >-
+            Levantamiento de requisitos según IEEE 830, diseño UML y un prototipo
+            funcional. En el caso del semestre, una biblioteca universitaria, escribí
+            todo el código del prototipo (solo frontend, en React) y lo publiqué en
+            Vercel.
+          en: >-
+            Requirements elicitation following IEEE 830, UML design and a working
+            prototype. For the semester case, a university library, I wrote all of the
+            prototype's code (frontend only, in React) and published it on Vercel.
+      - nombre:
+          es: Desarrollo Orientado a Objetos
+          en: Object-Oriented Development
+        detalle:
+          es: >-
+            Java: herencia, clases abstractas, interfaces, colecciones y excepciones, con
+            interfaces gráficas en Swing y acceso a MySQL por JDBC.
+          en: >-
+            Java: inheritance, abstract classes, interfaces, collections and exceptions,
+            with Swing user interfaces and MySQL access through JDBC.
+  - titulo:
+      es: Aplicaciones móviles
+      en: Mobile applications
+    items:
+      - nombre:
+          es: Desarrollo de Aplicaciones Móviles
+          en: Mobile Application Development
+        detalle:
+          es: >-
+            Kotlin (orientación a objetos, sealed classes y corrutinas), Jetpack Compose,
+            MVVM, navegación, Room, consumo de API REST y pruebas. En el proyecto del
+            curso, una app Android que cada equipo extendía sobre una base común, escribí
+            la capa de persistencia con Room de nuestro módulo y administré el repositorio
+            del equipo.
+          en: >-
+            Kotlin (object orientation, sealed classes and coroutines), Jetpack Compose,
+            MVVM, navigation, Room, REST API consumption and testing. In the course
+            project, an Android app each team extended from a shared base, I wrote the Room
+            persistence layer for our module and managed the team's repository.
+  - titulo:
+      es: Bases de datos
+      en: Databases
+    items:
+      - nombre:
+          es: Base de Datos Aplicada I y II
+          en: Applied Databases I and II
+        detalle:
+          es: >-
+            Modelado y normalización, DDL y consultas en Oracle. Después, consultas
+            avanzadas, roles y privilegios, vistas, índices y bloques PL/SQL con cursores.
+          en: >-
+            Modeling and normalization, DDL and queries on Oracle. Then advanced queries,
+            roles and privileges, views, indexes and PL/SQL blocks with cursors.
+      - nombre:
+          es: Taller de Base de Datos
+          en: Database Workshop
+        detalle:
+          es: >-
+            PL/SQL en Oracle: cursores, excepciones, procedimientos, funciones, paquetes,
+            triggers y transacciones. Después modelé el mismo caso de negocio en MongoDB,
+            levantado con Docker Compose, y comparé el enfoque relacional con el
+            documental.
+          en: >-
+            PL/SQL on Oracle: cursors, exceptions, procedures, functions, packages,
+            triggers and transactions. I then modeled the same business case in MongoDB,
+            run with Docker Compose, and compared the relational and document approaches.
+  - titulo:
+      es: Datos e inteligencia artificial
+      en: Data and artificial intelligence
+    items:
+      - nombre:
+          es: Deep Learning
+          en: Deep Learning
+        detalle:
+          es: >-
+            Redes neuronales con TensorFlow y Keras: una CNN para clasificar imágenes, una
+            comparación de RNN, LSTM y GRU para análisis de sentimiento, un Transformer de
+            traducción y un proyecto final multimodal en pareja.
+          en: >-
+            Neural networks with TensorFlow and Keras: a CNN for image classification, a
+            comparison of RNN, LSTM and GRU for sentiment analysis, a translation
+            Transformer and a multimodal final project done with a partner.
+      - nombre:
+          es: Estadística Descriptiva
+          en: Descriptive Statistics
+        detalle:
+          es: >-
+            Análisis de datos con pandas sobre una base real: tablas de frecuencia, medidas
+            de resumen, correlación, regresión lineal y probabilidades. Trabajo en grupo.
+          en: >-
+            Data analysis with pandas on a real dataset: frequency tables, summary
+            measures, correlation, linear regression and probability. Group work.
+  - titulo:
+      es: Sistemas
+      en: Systems
+    items:
+      - nombre:
+          es: Sistema Operativo Linux
+          en: Linux Operating System
+        detalle:
+          es: >-
+            Administración de Red Hat Enterprise Linux: recuperación de acceso, repositorios
+            y hora, red con nmcli, reenvío de paquetes, OpenSSH y SELinux.
+          en: >-
+            Red Hat Enterprise Linux administration: access recovery, repositories and
+            time, networking with nmcli, packet forwarding, OpenSSH and SELinux.
+  - titulo:
+      es: Más allá de las clases
+      en: Beyond the classroom
+    items:
+      - nombre:
+          es: Ayudantías de Fundamentos de Programación
+          en: Programming Fundamentals tutoring
+        detalle:
+          es: >-
+            Entre junio y julio de 2026 preparé tres clases de apoyo en Python para
+            estudiantes de primer semestre: ejercicios tipo prueba resueltos paso a paso,
+            con las clases grabadas y el material en un repositorio público.
+          en: >-
+            Between June and July 2026 I prepared three Python support classes for
+            first-semester students: exam-style exercises solved step by step, with the
+            classes recorded and the material in a public repository.
+      - nombre:
+          es: Botathon 2025
+          en: Botathon 2025
+        detalle:
+          es: >-
+            Hackathon de una noche en Duoc UC, con un desafío real de gestión de
+            voluntarios. Me encargué del backend del prototipo: una API en Express con
+            MySQL.
+          en: >-
+            An overnight hackathon at Duoc UC, with a real-world challenge about
+            managing volunteers. I took on the prototype's backend: an Express API on
+            MySQL.

@@ -1,0 +1,86 @@
+---
+import { getCollection } from 'astro:content';
+import Icono from '@/components/Icono.astro';
+import type { Lang } from '@/i18n/ui';
+import { enLinea, periodoTexto, rutaProyecto, useT } from '@/i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+
+const items = (await getCollection('experiencia')).sort((a, b) => a.data.orden - b.data.orden);
+const proyectos = new Map((await getCollection('proyectos')).map((p) => [p.id, p]));
+
+function enlaceProyecto(id: string | undefined) {
+  if (!id) return undefined;
+  const proyecto = proyectos.get(id);
+  if (!proyecto) throw new Error(`Experiencia: no existe el proyecto "${id}".`);
+  return { href: rutaProyecto(proyecto.data.ruta, lang), titulo: proyecto.data.titulo[lang] };
+}
+---
+
+<ol class="flex flex-col">
+  {
+    items.map((item) => {
+      const d = item.data;
+      return (
+        <li class="grid gap-x-10 gap-y-4 border-t border-line py-9 first:border-t-0 first:pt-0 md:grid-cols-[13rem_minmax(0,1fr)]">
+          <div class="flex flex-col gap-1.5">
+            <p class="mono text-ink">
+              {periodoTexto(d.periodo, lang, t('exp.actualidad'))}
+            </p>
+            {d.lugar && <p class="label">{d.lugar[lang]}</p>}
+          </div>
+
+          <div class="min-w-0">
+            <h3 class="text-[clamp(1.25rem,2.2vw,1.7rem)]">{d.cargo[lang]}</h3>
+            <p class="mono mt-2 text-accent">{d.organizacion[lang]}</p>
+            <p class="mt-4 max-w-[68ch] text-soft" set:html={enLinea(d.resumen[lang])} />
+
+            {d.logros.length > 0 && (
+              <ul class="mt-6 flex flex-col gap-3">
+                {d.logros.map((logro) => {
+                  const enlace = enlaceProyecto(logro.proyecto);
+                  return (
+                    <li class="grid grid-cols-[1rem_minmax(0,1fr)] gap-x-2">
+                      <span class="mono text-accent" aria-hidden="true">
+                        ›
+                      </span>
+                      <p class="max-w-[68ch] text-[0.975rem] text-soft">
+                        <span set:html={enLinea(logro.texto[lang])} />
+                        {enlace && (
+                          <>
+                            {' '}
+                            <a
+                              href={enlace.href}
+                              class="link mono inline-flex items-center gap-1 whitespace-nowrap"
+                              aria-label={`${t('ficha.ver')}: ${enlace.titulo}`}
+                            >
+                              {t('ficha.ver')}
+                              <Icono nombre="flecha-diagonal" tam={12} />
+                            </a>
+                          </>
+                        )}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {d.stack.length > 0 && (
+              <ul class="mt-6 flex flex-wrap gap-1.5" aria-label={t('ficha.stack')}>
+                {d.stack.map((s) => (
+                  <li class="chip">{s}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </li>
+      );
+    })
+  }
+</ol>

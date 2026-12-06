@@ -1,0 +1,17 @@
+orden: 8
+area:
+  es: Pruebas
+  en: Testing
+trabajo:
+  - "Vitest"
+  - "Playwright"
+  - "pytest"
+  - "node:test"
+  - "flutter_test"
+duoc:
+  - "Vitest"
+  - "Testing Library"
+  - "JUnit 5"
+  - "Mockito"
+  - "MockMvc"
+personal: []

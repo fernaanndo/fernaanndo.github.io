@@ -1,0 +1,298 @@
+orden: 5
+destacado: true
+anonimizado: true
+ruta:
+  es: infraestructura-aws-con-terraform
+  en: aws-infrastructure-with-terraform
+titulo:
+  es: Infraestructura AWS con Terraform
+  en: AWS infrastructure with Terraform
+resumen:
+  es: >-
+    Definí en Terraform la infraestructura para llevar una plataforma web educativa desde
+    Amplify y Supabase a una arquitectura propia dentro de una VPC: CloudFront con WAF,
+    balanceador interno, ECS Fargate, RDS privado y S3 cifrado. Pensada para datos de
+    menores de edad y un presupuesto acotado.
+  en: >-
+    I defined in Terraform the infrastructure to move an educational web platform from
+    Amplify and Supabase to its own architecture inside a VPC: CloudFront with WAF, an
+    internal load balancer, ECS Fargate, private RDS and encrypted S3. Designed for data
+    about minors and a tight budget.
+origen: trabajo
+tipos: [cloud]
+estado: qa
+periodo:
+  inicio: "2026-11"
+rol:
+  es: Autor único de la infraestructura. Arquitectura, Terraform y puesta en marcha
+  en: Sole author of the infrastructure. Architecture, Terraform and rollout
+equipo:
+  es: La aplicación web la desarrolla un compañero. Yo llevo la infraestructura, la contenerización y la integración con la app móvil
+  en: A teammate develops the web app. I own the infrastructure, the containerization and the mobile app integration
+etiquetas: [Terraform, ECS Fargate, CloudFront, AWS WAF, RDS PostgreSQL, Docker]
+stack:
+  - grupo: { es: Infraestructura como código, en: Infrastructure as code }
+    items: [Terraform, HCL, AWS provider]
+  - grupo: { es: Red y borde, en: Network and edge }
+    items: [VPC, CloudFront, VPC Origins, AWS WAF, Application Load Balancer, Route 53, ACM]
+  - grupo: { es: Cómputo, en: Compute }
+    items: [ECS Fargate, ECR, AWS Lambda, API Gateway]
+  - grupo: { es: Datos y secretos, en: Data and secrets }
+    items: [RDS PostgreSQL 17, Amazon S3, KMS, Parameter Store, Secrets Manager]
+  - grupo: { es: Aplicación, en: Application }
+    items: [Docker, Next.js, Prisma, AWS SDK v3]
+contexto:
+  es: >-
+    Una plataforma web que gestiona la formación dual de una red de liceos corría en
+    Amplify, con la base de datos y los archivos en Supabase. El desarrollo funcional de
+    esa aplicación es de un compañero. Yo llevo su migración a AWS.
+
+
+    En poco más de una semana escribí, como único autor, toda la infraestructura del
+    ambiente de QA en Terraform y la puse en marcha.
+  en: >-
+    A web platform that manages dual training for a school network was running on Amplify,
+    with its database and files on Supabase. A teammate develops the application itself. I
+    lead its migration to AWS.
+
+
+    In just over a week I wrote, as the sole author, the whole QA environment's
+    infrastructure in Terraform and brought it up.
+problema:
+  es: >-
+    Se necesitaba una infraestructura propia, reproducible y auditable. La plataforma
+    guarda datos y fotos de evidencia de estudiantes menores de edad, así que la base y
+    los archivos tenían que quedar fuera de internet, y los secretos fuera del código.
+
+
+    Y todo con el presupuesto de un programa educativo.
+  en: >-
+    The platform needed infrastructure of its own that was reproducible and auditable. It
+    stores data and evidence photos of underage students, so the database and the files
+    had to stay off the internet, and the secrets out of the code.
+
+
+    All of it on the budget of an educational program.
+solucion:
+  - es: >-
+      **10 módulos de Terraform** propios y reutilizables que componen el ambiente: 96
+      recursos de 52 tipos distintos en unas 2.400 líneas de HCL.
+    en: >-
+      **10 reusable Terraform modules** of my own that make up the environment: 96
+      resources of 52 different types in about 2,400 lines of HCL.
+  - es: >-
+      Una **red de tres niveles** (pública, aplicación y datos) en la que la base de datos
+      no tiene ninguna ruta a internet y la subred pública solo aloja el NAT.
+    en: >-
+      A **three-tier network** (public, application and data) where the database has no
+      route to the internet and the public subnet only hosts the NAT.
+  - es: >-
+      **CloudFront con WAF** como única entrada: el balanceador es interno y solo recibe
+      tráfico de CloudFront mediante VPC Origins, así que el WAF no se puede saltar.
+    en: >-
+      **CloudFront with WAF** as the only way in: the load balancer is internal and only
+      takes traffic from CloudFront through VPC Origins, so the WAF cannot be bypassed.
+  - es: >-
+      La aplicación en **ECS Fargate** sobre ARM64, con imágenes de etiqueta inmutable en
+      ECR, circuit breaker con rollback automático y una tarea aparte para las
+      migraciones.
+    en: >-
+      The app on **ECS Fargate** running ARM64, with immutable image tags in ECR, a
+      circuit breaker with automatic rollback and a separate task for migrations.
+  - es: >-
+      **RDS PostgreSQL 17** privado: cifrado con una llave KMS propia, TLS obligatorio,
+      autenticación IAM, respaldos con recuperación a un punto en el tiempo y protección
+      contra borrado.
+    en: >-
+      Private **RDS PostgreSQL 17**: encrypted with its own KMS key, mandatory TLS, IAM
+      authentication, backups with point-in-time recovery and deletion protection.
+  - es: >-
+      Un bucket S3 para las fotos de evidencia cuya política niega leer o escribir si la
+      petición no entra por el endpoint de la VPC, incluso con credenciales válidas.
+    en: >-
+      An S3 bucket for evidence photos whose policy denies reads and writes unless the
+      request comes through the VPC endpoint, even with valid credentials.
+  - es: >-
+      Secretos fuera del código, de GitHub y del estado de Terraform: parámetros
+      `SecureString` cuyo valor se carga aparte, y una contraseña maestra administrada
+      por RDS.
+    en: >-
+      Secrets kept out of the code, out of GitHub and out of the Terraform state:
+      `SecureString` parameters whose values are loaded separately, and a master password
+      managed by RDS.
+  - es: >-
+      En la aplicación, lo necesario para correr en contenedores: el Dockerfile
+      multietapa (salida standalone, usuario sin privilegios), el almacén de evidencias
+      en S3 con el rol de la tarea, TLS verificado hacia RDS y un endpoint de salud.
+    en: >-
+      In the app, what it needed to run in containers: the multi-stage Dockerfile
+      (standalone output, non-root user), the evidence store on S3 using the task role,
+      verified TLS to RDS and a health endpoint.
+  - es: >-
+      El backend serverless de la app móvil (API Gateway con authorizer JWT y Lambda
+      dentro de la VPC), definido y listo para encender.
+    en: >-
+      The mobile app's serverless backend (API Gateway with a JWT authorizer and a Lambda
+      inside the VPC), defined and ready to be switched on.
+decisiones:
+  - titulo:
+      es: Cada salto solo acepta al anterior
+      en: Each hop only accepts the previous one
+    texto:
+      es: >-
+        Los grupos de seguridad se encadenan por referencia y no por rangos de IP:
+        CloudFront, balanceador, tareas y base de datos. La Lambda solo puede salir hacia
+        la base.
+      en: >-
+        Security groups are chained by reference rather than by IP ranges: CloudFront,
+        load balancer, tasks and database. The Lambda can only reach the database.
+  - titulo:
+      es: Diseñar con el costo a la vista
+      en: Designing with cost in sight
+    texto:
+      es: >-
+        La base de datos, la web y el backend móvil tienen un interruptor de encendido
+        (con `count`), el NAT es una instancia `t4g.nano` en vez de un NAT Gateway, y
+        Fargate y Lambda corren en ARM64. Un ambiente de QA no tiene por qué costar lo
+        mismo que producción.
+      en: >-
+        The database, the web tier and the mobile backend each have an on/off switch
+        (using `count`), the NAT is a `t4g.nano` instance instead of a NAT Gateway, and
+        Fargate and Lambda run on ARM64. A QA environment does not have to cost what
+        production does.
+  - titulo:
+      es: Un estado de Terraform difícil de romper
+      en: A Terraform state that is hard to break
+    texto:
+      es: >-
+        Backend en S3 con bloqueo nativo (`use_lockfile`, sin DynamoDB), en un bucket
+        versionado y con `prevent_destroy`, más `allowed_account_ids` para no aplicar en
+        la cuenta equivocada.
+      en: >-
+        An S3 backend with native locking (`use_lockfile`, no DynamoDB), in a versioned
+        bucket with `prevent_destroy`, plus `allowed_account_ids` so nothing is applied
+        to the wrong account.
+  - titulo:
+      es: Un chequeo de salud que no depende de la base
+      en: A health check that does not depend on the database
+    texto:
+      es: >-
+        El balanceador reinicia tareas según el chequeo de salud. Si ese chequeo
+        consultara la base, una caída de RDS reiniciaría tareas que están sanas.
+      en: >-
+        The load balancer restarts tasks based on the health check. If that check queried
+        the database, an RDS outage would restart tasks that are perfectly healthy.
+arquitectura:
+  nota:
+    es: >-
+      Ambiente de QA. La base vive en subredes sin ruta a internet, el bucket de
+      evidencias solo acepta solicitudes que llegan por el endpoint de la VPC y la única
+      entrada pública es CloudFront.
+    en: >-
+      QA environment. The database lives in subnets with no route to the internet, the
+      evidence bucket only accepts requests that come through the VPC endpoint, and the
+      only public entry point is CloudFront.
+  columnas:
+    - titulo: { es: Cliente, en: Client }
+      nodos:
+        - id: navegador
+          nombre: { es: Navegador, en: Browser }
+          tipo: cliente
+    - titulo: { es: Borde, en: Edge }
+      nodos:
+        - id: cloudfront
+          nombre: { es: CloudFront + WAF, en: CloudFront + WAF }
+          detalle: VPC Origins · TLS 1.2+
+          tipo: borde
+    - titulo: { es: Subred de aplicación, en: Application subnet }
+      nodos:
+        - id: alb
+          nombre: { es: ALB interno, en: Internal ALB }
+          detalle: { es: solo desde CloudFront, en: CloudFront only }
+          tipo: borde
+    - titulo: { es: Cómputo, en: Compute }
+      nodos:
+        - id: ecr
+          nombre: { es: ECR, en: ECR }
+          detalle: { es: etiquetas inmutables, en: immutable tags }
+          tipo: servicio
+        - id: ecs
+          nombre: { es: ECS Fargate, en: ECS Fargate }
+          detalle: Next.js · ARM64
+          tipo: computo
+        - id: parametros
+          nombre: { es: Parameter Store, en: Parameter Store }
+          detalle: SecureString · KMS
+          tipo: servicio
+    - titulo: { es: Datos, en: Data }
+      nodos:
+        - id: rds
+          nombre: { es: RDS PostgreSQL 17, en: RDS PostgreSQL 17 }
+          detalle: KMS · TLS · IAM
+          tipo: datos
+        - id: s3
+          nombre: { es: S3 · evidencias, en: S3 · evidence }
+          detalle: { es: solo por endpoint VPC, en: VPC endpoint only }
+          tipo: datos
+  enlaces:
+    - { de: navegador, a: cloudfront }
+    - de: cloudfront
+      a: alb
+      etiqueta: { es: HTTPS, en: HTTPS }
+    - { de: alb, a: ecs }
+    - { de: ecr, a: ecs, punteado: true }
+    - { de: ecs, a: parametros, punteado: true }
+    - { de: ecs, a: rds }
+    - { de: ecs, a: s3 }
+resultados:
+  - es: >-
+      Ambiente de QA en marcha sobre la nueva infraestructura: red, base de datos y la
+      aplicación web servida desde ECS Fargate.
+    en: >-
+      QA environment up and running on the new infrastructure: network, database and the
+      web app served from ECS Fargate.
+  - es: >-
+      Tres fallas del primer despliegue diagnosticadas y corregidas: un 502 en archivos
+      estáticos, un 504 por una regla del balanceador y un error en la tarea de
+      migración.
+    en: >-
+      Three first-deploy failures diagnosed and fixed: a 502 on static files, a 504 caused
+      by a load balancer rule and an error in the migration task.
+  - es: >-
+      Lo que falta: el ambiente de producción y un pipeline de despliegue. Hoy el
+      despliegue es manual, con `terraform plan` y `apply`.
+    en: >-
+      What is still missing: the production environment and a deployment pipeline. Today
+      deploys are manual, through `terraform plan` and `apply`.
+aprendizajes:
+  - es: >-
+      Con CloudFront VPC Origins, la regla de entrada del balanceador debe referenciar el
+      grupo de seguridad que CloudFront crea en la VPC, no el rango de la VPC.
+    en: >-
+      With CloudFront VPC Origins, the load balancer's inbound rule has to reference the
+      security group CloudFront creates in the VPC, not the VPC range.
+  - es: >-
+      CloudFront valida el certificado del balanceador contra el `Host` reenviado, así que
+      también el comportamiento de caché de los archivos estáticos necesita la política de
+      reenvío.
+    en: >-
+      CloudFront validates the load balancer's certificate against the forwarded `Host`,
+      so the cache behavior for static files needs the forwarding policy too.
+  - es: >-
+      El WAF y el certificado de CloudFront se crean en `us-east-1`, lo que obliga a usar
+      un alias de proveedor y pasarlo a los módulos.
+    en: >-
+      The WAF and the CloudFront certificate are created in `us-east-1`, which forces a
+      provider alias that has to be passed into the modules.
+  - es: >-
+      El archivo de bloqueo de Terraform fija proveedores pero no módulos: la versión de
+      un módulo externo hay que fijarla exacta.
+    en: >-
+      Terraform's lock file pins providers but not modules: an external module's version
+      has to be pinned exactly.
+  - es: >-
+      Elegir entre enlaces prefirmados y entrega por el servidor depende de la privacidad
+      de los datos. Para fotos de menores, el bucket solo acepta tráfico de la VPC.
+    en: >-
+      Choosing between presigned links and server-side delivery depends on how private the
+      data is. For photos of minors, the bucket only accepts traffic from the VPC.

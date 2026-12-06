@@ -1,0 +1,101 @@
+orden: 1
+cargo:
+  es: Desarrollador DevOps
+  en: DevOps Developer
+organizacion:
+  es: Corporación SOFOFA · red de liceos técnico-profesionales
+  en: Corporación SOFOFA · network of technical high schools
+lugar:
+  es: Santiago, Chile · híbrido
+  en: Santiago, Chile · hybrid
+periodo:
+  inicio: "2026-04"
+resumen:
+  es: >-
+    Diseño, despliego y opero los sistemas internos en AWS: infraestructura como código,
+    pipelines de CI/CD con GitHub Actions, respaldos y monitoreo. Sigo desarrollando de
+    punta a punta: recibo necesidades y prototipos de distintas áreas y los llevo a
+    producción, con el modelo de datos, la seguridad, las pruebas y el despliegue a mi
+    cargo.
+  en: >-
+    I design, deploy and run internal systems on AWS: infrastructure as code, CI/CD
+    pipelines with GitHub Actions, backups and monitoring. I still build end to end: I
+    take needs and prototypes from different teams to production, owning the data model,
+    security, tests and deployment.
+logros:
+  - texto:
+      es: >-
+        Diseñé y puse en producción una **plataforma de datos con un asistente de IA**
+        que responde preguntas en lenguaje natural, con los permisos aplicados en la base
+        de datos.
+      en: >-
+        Designed and shipped a **data platform with an AI assistant** that answers
+        natural-language questions, with permissions enforced in the database.
+    proyecto: datos-asistente-ia
+  - texto:
+      es: >-
+        Incorporé las **migraciones de base de datos al despliegue continuo** de la
+        plataforma web de una red de makerspaces y separé su almacenamiento de QA y
+        producción en cuentas de AWS distintas.
+      en: >-
+        Brought **database migrations into the continuous deployment** of a makerspace
+        network's web platform and split its QA and production storage across separate
+        AWS accounts.
+    proyecto: red-makerspaces
+  - texto:
+      es: >-
+        Llevé una aplicación heredada a una **arquitectura serverless** en AWS y la dejé
+        en producción en tres días.
+      en: >-
+        Moved an inherited app to a **serverless architecture** on AWS and had it in
+        production within three days.
+    proyecto: graficas-serverless
+  - texto:
+      es: >-
+        Escribí en **Terraform** la infraestructura para migrar una plataforma web a ECS
+        Fargate, con CloudFront, WAF y una base de datos sin salida a internet.
+      en: >-
+        Wrote the **Terraform** infrastructure to migrate a web platform to ECS Fargate,
+        with CloudFront, WAF and a database with no route to the internet.
+    proyecto: infra-terraform
+  - texto:
+      es: >-
+        Reconstruí un prototipo de práctica de entrevistas como **sistema serverless con
+        IA** e infraestructura como código en AWS CDK.
+      en: >-
+        Rebuilt an interview practice prototype as a **serverless AI system** with
+        infrastructure as code in AWS CDK.
+    proyecto: entrevistas-ia
+  - texto:
+      es: >-
+        Construí y desplegué en tres días un **sitio de servicios con cotizador en
+        línea** sobre AWS Amplify, DynamoDB y SES.
+      en: >-
+        Built and deployed a **services site with an online quote builder** on AWS
+        Amplify, DynamoDB and SES in three days.
+    proyecto: sitio-cotizador
+  - texto:
+      es: >-
+        Reviso e integro el código de otros desarrolladores, defino los contratos de
+        datos entre equipos y documento la arquitectura y la operación de cada sistema.
+      en: >-
+        I review and merge other developers' code, define data contracts between teams
+        and document each system's architecture and operations.
+  - texto:
+      es: >-
+        Trabajo con las áreas legal, de personas y de comunicaciones para aplicar
+        privacidad desde el diseño en sistemas con datos de menores de edad.
+      en: >-
+        I work with the legal, HR and communications teams to apply privacy by design in
+        systems that hold data about minors.
+stack:
+  - AWS
+  - Terraform
+  - AWS CDK
+  - Docker
+  - GitHub Actions
+  - TypeScript
+  - Python
+  - Next.js
+  - PostgreSQL
+  - Amazon Bedrock

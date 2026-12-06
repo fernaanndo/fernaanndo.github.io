@@ -1,0 +1,243 @@
+orden: 9
+destacado: false
+anonimizado: false
+ruta:
+  es: prototipo-de-gestion-bibliotecaria
+  en: library-management-prototype
+titulo:
+  es: "UniLib: prototipo de gestión bibliotecaria"
+  en: "UniLib: a library management prototype"
+resumen:
+  es: >-
+    Prototipo web de un sistema para una biblioteca universitaria: búsqueda y catálogo,
+    préstamos, multas, analíticas y administración para cinco roles. No tenía backend:
+    escribí todo el código en React, con datos simulados, y lo dejé en línea en Vercel.
+  en: >-
+    A web prototype of a university library system: search and catalog, loans, fines,
+    analytics and administration for five roles. It had no backend: I wrote all the code
+    in React, on mock data, and put it online on Vercel.
+origen: duoc
+tipos: [web, cloud]
+estado: entregado
+periodo:
+  inicio: "2026-06"
+  fin: "2026-07"
+rol:
+  es: Desarrollo del prototipo y despliegue
+  en: Prototype development and deployment
+equipo:
+  es: >-
+    Grupo de cuatro. Mis compañeros se encargaron de los informes; la especificación de
+    requisitos fue un entregable del equipo
+  en: >-
+    A group of four. My teammates handled the reports; the requirements specification was
+    a team deliverable
+etiquetas: [React, Vite, React Router, Recharts, Vercel]
+stack:
+  - grupo: { es: Frontend, en: Frontend }
+    items: [React 19, Vite, React Router, Recharts, JavaScript, CSS]
+  - grupo: { es: Entrega, en: Delivery }
+    items: [Vercel, GitHub, pnpm]
+  - grupo: { es: Calidad, en: Quality }
+    items: [ESLint, WCAG 2.1, WAI-ARIA]
+contexto:
+  es: >-
+    Caso semestral de la asignatura Ingeniería de Software en Duoc UC: levantar los
+    requisitos de un sistema para una biblioteca universitaria según IEEE 830, diseñar
+    su arquitectura y entregar un prototipo funcional. Los datos son ficticios y el
+    inicio de sesión es simulado.
+  en: >-
+    The semester case for the Software Engineering course at Duoc UC: gather the
+    requirements of a university library system following IEEE 830, design its
+    architecture and deliver a working prototype. The data is fictional and sign-in is
+    simulated.
+problema:
+  es: >-
+    El caso buscaba reemplazar procesos manuales: centralizar préstamos, devoluciones e
+    inventario y ofrecer un catálogo en línea.
+
+
+    El prototipo tenía que mostrar esos flujos para cinco perfiles con permisos distintos,
+    sin tener todavía un backend, y de una forma que después se pudiera conectar a uno.
+  en: >-
+    The brief aimed to replace manual processes: centralize loans, returns and inventory
+    and offer an online catalog.
+
+
+    The prototype had to show those flows for five profiles with different permissions,
+    with no backend yet, and in a way that could later be connected to one.
+solucion:
+  - es: >-
+      Una SPA con **React Router**: 14 páginas en seis módulos (acceso, búsqueda,
+      catálogo, préstamos, analíticas y administración) y 17 componentes de interfaz
+      reutilizables.
+    en: >-
+      A **React Router** SPA: 14 pages in six modules (sign-in, search, catalog, loans,
+      analytics and administration) and 17 reusable interface components.
+  - es: >-
+      Control de acceso por rol en el cliente: rutas anidadas protegidas, una matriz de
+      permisos y un menú que se adapta a los cinco roles.
+    en: >-
+      Role-based access control on the client: protected nested routes, a permission
+      matrix and a menu that adapts to all five roles.
+  - es: >-
+      Una capa de servicio simulada: 20 funciones asíncronas con latencia artificial
+      sobre datos ficticios.
+    en: >-
+      A mock service layer: 20 asynchronous functions with artificial latency over
+      fictional data.
+  - es: >-
+      Búsqueda con filtros por categoría y disponibilidad, orden, vista de grilla o lista,
+      paginación y filtros sincronizados con la URL.
+    en: >-
+      Search with filters by category and availability, sorting, grid or list view,
+      pagination and filters kept in sync with the URL.
+  - es: >-
+      Un asistente de préstamo en tres pasos con reglas de negocio: límites de libros y de
+      días según el rol, bloqueo por multas pendientes o cupo agotado y cálculo de la
+      fecha de devolución.
+    en: >-
+      A three-step loan wizard with business rules: book and day limits by role, a block
+      on pending fines or an exhausted quota, and the due date calculation.
+  - es: >-
+      Un panel de analíticas con siete gráficos en Recharts y la administración de
+      usuarios y de políticas de préstamo.
+    en: >-
+      An analytics dashboard with seven Recharts charts, plus administration of users and
+      loan policies.
+  - es: >-
+      Sesión con cierre automático a los 30 minutos de inactividad.
+    en: >-
+      A session that closes automatically after 30 minutes of inactivity.
+  - es: >-
+      Despliegue continuo en **Vercel** desde GitHub, con una regla que devuelve todas las
+      rutas a `index.html` para que el enrutamiento del cliente funcione.
+    en: >-
+      Continuous deployment on **Vercel** from GitHub, with a rewrite that sends every
+      route to `index.html` so client-side routing works.
+decisiones:
+  - titulo:
+      es: Simular el backend detrás de un servicio
+      en: Mocking the backend behind a service
+    texto:
+      es: >-
+        Las páginas no leen los datos directamente: llaman a funciones asíncronas con
+        latencia artificial, como si hubiera una API detrás. Esa capa se puede reemplazar
+        por una API real sin reescribir las pantallas.
+      en: >-
+        Pages do not read data directly: they call asynchronous functions with artificial
+        latency, as if an API sat behind them. That layer can be swapped for a real API
+        without rewriting the screens.
+  - titulo:
+      es: Accesibilidad medida con una herramienta
+      en: Accessibility measured with a tool
+    texto:
+      es: >-
+        Corregí la interfaz a partir de un análisis automatizado: colores de texto con
+        contraste de al menos 4,5:1 según WCAG 2.1, estados de disponibilidad que no
+        dependen solo del color y atributos ARIA en alertas, diálogos, pestañas y
+        tablas.
+      en: >-
+        I fixed the interface based on an automated audit: text colors with a contrast
+        of at least 4.5:1 per WCAG 2.1, availability states that do not rely on color
+        alone and ARIA attributes on alerts, dialogs, tabs and tables.
+  - titulo:
+      es: Un prototipo que no finge seguridad
+      en: A prototype that does not fake security
+    texto:
+      es: >-
+        El inicio de sesión es simulado y los permisos se revisan solo en el navegador.
+        Sirve para mostrar los flujos de cada rol; en un sistema real esos mismos permisos
+        tienen que validarse también en el servidor.
+      en: >-
+        Sign-in is simulated and permissions are only checked in the browser. That is
+        enough to show each role's flows; in a real system the same permissions must also
+        be enforced on the server.
+arquitectura:
+  columnas:
+    - titulo: { es: Cliente, en: Client }
+      nodos:
+        - id: navegador
+          nombre: { es: Navegador, en: Browser }
+          detalle: { es: 5 roles, en: 5 roles }
+          tipo: cliente
+    - titulo: { es: Aplicación, en: Application }
+      nodos:
+        - id: spa
+          nombre: { es: SPA React, en: React SPA }
+          detalle: { es: 14 páginas · rutas por rol, en: 14 pages · role routes }
+          tipo: computo
+        - id: mock
+          nombre: { es: Servicio simulado, en: Mock service }
+          detalle: { es: 20 funciones async, en: 20 async functions }
+          tipo: datos
+    - titulo: { es: Entrega, en: Delivery }
+      nodos:
+        - id: vercel
+          nombre: { es: Vercel, en: Vercel }
+          detalle: { es: producción · vista previa, en: production · preview }
+          tipo: borde
+        - id: github
+          nombre: { es: GitHub, en: GitHub }
+          detalle: main · develop
+          tipo: ci
+  enlaces:
+    - { de: navegador, a: spa }
+    - { de: spa, a: mock }
+    - { de: vercel, a: spa }
+    - de: github
+      a: vercel
+      etiqueta: { es: push, en: push }
+resultados:
+  - es: >-
+      Demo pública en línea y repositorio abierto.
+    en: >-
+      A public online demo and an open repository.
+  - es: >-
+      19 despliegues en Vercel entre junio y julio de 2026: 16 de producción y 3 de vista
+      previa.
+    en: >-
+      19 Vercel deployments between June and July 2026: 16 to production and 3 previews.
+  - es: >-
+      Frontend completo: 14 páginas, 17 componentes reutilizables y unas 7.750 líneas de
+      JavaScript, con CSS propio y sin framework de estilos.
+    en: >-
+      A complete frontend: 14 pages, 17 reusable components and about 7,750 lines of
+      JavaScript, with hand-written CSS and no styling framework.
+  - es: >-
+      El prototipo acompañó una especificación de requisitos según IEEE 830 escrita por el
+      equipo.
+    en: >-
+      The prototype accompanied an IEEE 830 requirements specification written by the
+      team.
+aprendizajes:
+  - es: >-
+      Diseñar control de acceso por rol en una SPA sabiendo que, en un sistema real, tiene
+      que validarse también en el servidor.
+    en: >-
+      Designing role-based access control in an SPA knowing that, in a real system, it
+      also has to be enforced on the server.
+  - es: >-
+      Corregir accesibilidad a partir de una medición: contraste y estados que no dependan
+      solo del color.
+    en: >-
+      Fixing accessibility based on measurements: contrast, and states that do not
+      depend on color alone.
+  - es: >-
+      Desplegar una SPA con rutas del lado del cliente en Vercel y usar las vistas previas
+      por rama.
+    en: >-
+      Deploying an SPA with client-side routes on Vercel and using per-branch previews.
+  - es: >-
+      Compartir un repositorio con el equipo para el código y los informes, con ramas
+      `main` y `develop`.
+    en: >-
+      Sharing one repository with the team for code and reports, with `main` and `develop`
+      branches.
+enlaces:
+  - etiqueta: { es: Demo en línea, en: Live demo }
+    url: https://unilib-kohl.vercel.app
+    tipo: demo
+  - etiqueta: { es: Código en GitHub, en: Code on GitHub }
+    url: https://github.com/fernaanndo/unilib
+    tipo: repo

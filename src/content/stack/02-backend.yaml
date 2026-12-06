@@ -1,0 +1,20 @@
+orden: 2
+area:
+  es: Backend
+  en: Backend
+trabajo:
+  - "Node.js"
+  - "Express"
+  - "Python"
+  - "AWS Lambda"
+  - "Auth.js"
+  - "zod"
+duoc:
+  - "Java"
+  - "Spring Boot"
+  - "Spring Data JPA"
+  - "Spring Security"
+  - "JWT"
+  - "OpenAPI"
+personal:
+  - "Python"

@@ -1,0 +1,20 @@
+orden: 4
+area:
+  es: Datos
+  en: Data
+trabajo:
+  - "PostgreSQL"
+  - "Prisma"
+  - "Drizzle"
+  - "Kysely"
+  - "DynamoDB"
+  - "MySQL"
+  - "ETL · Python"
+duoc:
+  - "MySQL"
+  - "Oracle SQL · PL/SQL"
+  - "MongoDB"
+  - "pandas"
+personal:
+  - "SQLite"
+  - "Isar"

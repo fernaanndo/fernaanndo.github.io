@@ -1,0 +1,12 @@
+---
+import { rutasDeProyectos } from '@/lib/proyectos';
+import ProyectoDetalle from '@/views/ProyectoDetalle.astro';
+
+export async function getStaticPaths() {
+  return rutasDeProyectos('es');
+}
+
+const { proyecto, anterior, siguiente } = Astro.props;
+---
+
+<ProyectoDetalle lang="es" proyecto={proyecto} anterior={anterior} siguiente={siguiente} />

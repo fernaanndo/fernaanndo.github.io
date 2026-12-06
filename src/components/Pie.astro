@@ -1,0 +1,42 @@
+---
+import Icono from '@/components/Icono.astro';
+import { sitio } from '@/data/sitio';
+import type { Lang } from '@/i18n/ui';
+import { useT } from '@/i18n/utils';
+import { build } from '@/lib/build';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+const anio = build.fecha.slice(0, 4);
+---
+
+<footer class="border-t border-line">
+  <div class="wrap flex flex-col gap-6 py-8 md:flex-row md:items-end md:justify-between">
+    <div class="flex flex-col gap-2">
+      <p class="mono text-soft">
+        <span class="text-accent" aria-hidden="true">~/</span>{sitio.marca}
+        <span class="text-faint"> · © {anio}</span>
+      </p>
+      <p class="text-sm text-faint">{t('pie.hecho')}</p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <span class="label flex items-center gap-2">
+        <span class="led" aria-hidden="true"></span>
+        {t('pie.build')}
+        {' '}
+        <span class="text-soft normal-case tracking-normal">{build.commit}</span>
+        <span class="text-soft normal-case tracking-normal">{build.fecha}</span>
+      </span>
+      <a href={sitio.repo} class="label link" rel="noopener">{t('pie.codigo')}</a>
+      <a href="#contenido" class="label link inline-flex items-center gap-1.5">
+        {t('pie.arriba')}
+        <Icono nombre="flecha-arriba" tam={13} />
+      </a>
+    </div>
+  </div>
+</footer>

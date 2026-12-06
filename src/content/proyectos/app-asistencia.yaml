@@ -1,0 +1,296 @@
+orden: 4
+destacado: true
+anonimizado: true
+ruta:
+  es: app-movil-de-asistencia
+  en: mobile-attendance-app
+titulo:
+  es: App móvil de asistencia para formación dual
+  en: Mobile attendance app for dual-training students
+resumen:
+  es: >-
+    App Flutter para que estudiantes en formación dual marquen entrada y salida en su
+    empresa. La construí completa dos veces: primero como sistema multirrol con API
+    Express y MySQL desplegado en AWS, y después rediseñada como un servicio TypeScript
+    mínimo, listo para Lambda.
+  en: >-
+    A Flutter app for dual-training students to clock in and out at their host company. I
+    built it end to end twice: first as a multi-role system with an Express API and MySQL
+    deployed on AWS, then redesigned as a minimal TypeScript service ready for Lambda.
+origen: trabajo
+tipos: [movil, backend, cloud]
+estado: desarrollo
+periodo:
+  inicio: "2025-05"
+rol:
+  es: Único desarrollador. Móvil, backend, base de datos y nube
+  en: Sole developer. Mobile, backend, database and cloud
+equipo:
+  es: Solo yo. La versión 2 se integra con la plataforma web del programa, que desarrolla un compañero
+  en: Just me. Version 2 integrates with the program's web platform, which a teammate develops
+etiquetas: [Flutter, Dart, Node.js, TypeScript, PostgreSQL, AWS Lambda]
+stack:
+  - grupo: { es: Móvil, en: Mobile }
+    items: [Flutter 3, Dart, Google Sign-In, geolocator, flutter_test]
+  - grupo: { es: Backend v2, en: Backend v2 }
+    items: [Node.js 24, TypeScript, Express 5, Kysely, zod, serverless-http]
+  - grupo: { es: Backend v1, en: Backend v1 }
+    items: [Node.js, Express, MySQL 8, JWT, Amazon Cognito, Amazon SES]
+  - grupo: { es: Nube, en: Cloud }
+    items: [AWS Elastic Beanstalk, Amazon RDS, CloudFront, AWS Lambda, API Gateway, Terraform]
+  - grupo: { es: Calidad, en: Quality }
+    items: ["node:test", Dependabot, Docker Compose]
+contexto:
+  es: >-
+    Los estudiantes de formación dual alternan entre el liceo y una empresa. El programa
+    necesitaba registrar de forma confiable quién llegó, a qué hora, dónde y cuántas
+    horas cumplió, sin depender de planillas ni del reloj del teléfono.
+
+
+    Es un proyecto que desarrollé solo a lo largo de 19 meses, con una pausa de siete
+    meses en 2026, y que pasó por dos arquitecturas.
+  en: >-
+    Dual-training students alternate between school and a company. The program needed
+    a reliable record of who showed up, when, where and for how many hours, without
+    relying on spreadsheets or on the phone's clock.
+
+
+    I developed it on my own across 19 months, with a seven-month pause in 2026, and it
+    went through two architectures.
+problema:
+  es: >-
+    La primera versión resolvía todo dentro de la app: usuarios, empresas, reportes y
+    marcaje, con tres roles. Funcionaba, pero duplicaba datos que ya vivían en la
+    plataforma web del programa, y eso significaba mantener dos fuentes de verdad.
+
+
+    La segunda versión parte de otra pregunta: qué es lo mínimo que la app tiene que hacer
+    bien. La respuesta fue marcar, incluso cuando el estudiante olvidó marcar la salida o
+    no tiene GPS.
+  en: >-
+    The first version handled everything inside the app: users, companies, reports and
+    clocking, across three roles. It worked, but it duplicated data that already lived in
+    the program's web platform, which meant keeping two sources of truth.
+
+
+    The second version starts from a different question: what is the minimum the app has
+    to do well? The answer was clocking in and out, even when the student forgot to clock
+    out or has no GPS.
+solucion:
+  - es: >-
+      **Versión 1.** Una app Flutter con tres roles (administrador, profesor y alumno) y
+      27 pantallas, sobre una API REST de 40 endpoints en Express y MySQL.
+    en: >-
+      **Version 1.** A Flutter app with three roles (administrator, teacher and student)
+      and 27 screens, on top of a 40-endpoint REST API built with Express and MySQL.
+  - es: >-
+      Carga masiva de alumnos desde Excel con validación y detalle de errores, y reportes
+      de asistencia en Excel enviados por correo con Amazon SES.
+    en: >-
+      Bulk student import from Excel with validation and error details, and attendance
+      reports in Excel sent by email through Amazon SES.
+  - es: >-
+      Una autenticación que evolucionó con el proyecto: contraseñas con bcrypt, luego JWT
+      con refresh token y después Amazon Cognito.
+    en: >-
+      Authentication that evolved with the project: bcrypt passwords, then JWT with
+      refresh tokens, then Amazon Cognito.
+  - es: >-
+      El despliegue de la primera versión en AWS (Elastic Beanstalk, RDS MySQL y HTTPS por
+      CloudFront) y un sistema para actualizar el APK fuera de la tienda con Firebase
+      Remote Config.
+    en: >-
+      The first version's AWS deployment (Elastic Beanstalk, RDS MySQL and HTTPS through
+      CloudFront) and a way to update the APK outside the store using Firebase Remote
+      Config.
+  - es: >-
+      **Versión 2.** Una app de una sola pantalla, con inicio de sesión de Google y un
+      único botón según el estado de la jornada. Si no hay permiso de ubicación o GPS, la
+      marca se registra igual.
+    en: >-
+      **Version 2.** A single-screen app with Google sign-in and one button that depends
+      on the state of the workday. If there is no location permission or GPS, the entry
+      is still recorded.
+  - es: >-
+      Un backend nuevo en **TypeScript** con puertos y adaptadores: 6 rutas, validación
+      con zod, consultas tipadas con Kysely sobre la PostgreSQL de la plataforma web y un
+      contrato de errores con 17 códigos documentados.
+    en: >-
+      A new **TypeScript** backend using ports and adapters: 6 routes, zod validation,
+      typed queries with Kysely against the web platform's PostgreSQL database and an
+      error contract with 17 documented codes.
+  - es: >-
+      Las reglas de la jornada, programadas y probadas: una entrada por día, salida manual
+      para un día que quedó abierto, redondeo a media hora y días ya validados que no se
+      sobrescriben.
+    en: >-
+      The workday rules, implemented and tested: one clock-in per day, manual clock-out
+      for a day left open, rounding to half hours, and already validated days that are
+      never overwritten.
+  - es: >-
+      El mismo servicio preparado para **AWS Lambda** detrás de API Gateway, con la
+      infraestructura definida en Terraform.
+    en: >-
+      The same service prepared for **AWS Lambda** behind API Gateway, with its
+      infrastructure defined in Terraform.
+decisiones:
+  - titulo:
+      es: Una sola fuente de verdad
+      en: A single source of truth
+    texto:
+      es: >-
+        La app dejó de administrar usuarios y empresas. El servicio no tiene esquema
+        propio: lee de la base de la plataforma web y solo escribe en dos tablas. El
+        backend bajó de 40 endpoints a 6 rutas.
+      en: >-
+        The app stopped managing users and companies. The service has no schema of its
+        own: it reads from the web platform's database and only writes to two tables. The
+        backend went from 40 endpoints to 6 routes.
+  - titulo:
+      es: Identidad sin contraseñas que administrar
+      en: Identity with no passwords to manage
+    texto:
+      es: >-
+        La plataforma web ya usaba Google, así que la app también. En Lambda la identidad
+        sale de los claims del authorizer JWT de API Gateway, y la función falla cerrada
+        si una petición no pasó por él.
+      en: >-
+        The web platform already used Google, so the app does too. On Lambda, identity
+        comes from the claims of API Gateway's JWT authorizer, and the function fails
+        closed if a request did not go through it.
+  - titulo:
+      es: Sin secretos estáticos hacia la base
+      en: No static secrets for the database connection
+    texto:
+      es: >-
+        Cada conexión nueva usa un token IAM firmado con el rol de la Lambda y verifica la
+        CA de RDS. Un pool de una conexión por instancia, junto con la concurrencia
+        reservada, protege la base.
+      en: >-
+        Every new connection uses an IAM token signed with the Lambda's role and verifies
+        the RDS CA. A pool of one connection per instance, combined with reserved
+        concurrency, protects the database.
+  - titulo:
+      es: La hora la pone el servidor
+      en: The server sets the time
+    texto:
+      es: >-
+        Los instantes se guardan en UTC y se convierten a hora de Chile sin depender de la
+        zona horaria del proceso, con pruebas en horario de verano y de invierno. Lo
+        aprendí después de un error de zona horaria en la primera versión.
+      en: >-
+        Instants are stored in UTC and converted to Chilean time without depending on the
+        process time zone, with tests covering both daylight saving and standard time. I
+        learned it after a time zone bug in the first version.
+  - titulo:
+      es: Un artefacto reproducible
+      en: A reproducible artifact
+    texto:
+      es: >-
+        El zip de la Lambda se genera con fechas y orden fijos, para que Terraform no
+        redespliegue cuando el código no cambió.
+      en: >-
+        The Lambda zip is built with fixed timestamps and ordering, so Terraform does not
+        redeploy when the code has not changed.
+arquitectura:
+  nota:
+    es: >-
+      Arquitectura de la versión 2. Está implementada, probada de punta a punta en local y
+      definida en Terraform; todavía no está encendida en la nube.
+    en: >-
+      Version 2 architecture. It is implemented, tested end to end locally and defined in
+      Terraform; it has not been switched on in the cloud yet.
+  columnas:
+    - titulo: { es: Cliente, en: Client }
+      nodos:
+        - id: app
+          nombre: { es: App Flutter, en: Flutter app }
+          detalle: Android · Google Sign-In
+          tipo: cliente
+        - id: google
+          nombre: { es: Google, en: Google }
+          detalle: ID token
+          tipo: externo
+    - titulo: { es: Borde, en: Edge }
+      nodos:
+        - id: apigw
+          nombre: { es: API Gateway, en: API Gateway }
+          detalle: HTTP API · JWT authorizer
+          tipo: borde
+    - titulo: { es: Cómputo, en: Compute }
+      nodos:
+        - id: lambda
+          nombre: { es: Lambda, en: Lambda }
+          detalle: Node.js 24 · arm64 · VPC
+          tipo: computo
+    - titulo: { es: Datos, en: Data }
+      nodos:
+        - id: rds
+          nombre: { es: RDS PostgreSQL, en: RDS PostgreSQL }
+          detalle: { es: privado · TLS verificado, en: private · verified TLS }
+          tipo: datos
+        - id: web
+          nombre: { es: Plataforma web, en: Web platform }
+          detalle: Next.js · Prisma
+          tipo: externo
+  enlaces:
+    - { de: app, a: google, punteado: true }
+    - de: app
+      a: apigw
+      etiqueta: { es: Bearer, en: Bearer }
+    - { de: apigw, a: lambda }
+    - de: lambda
+      a: rds
+      etiqueta: { es: token IAM, en: IAM token }
+    - { de: web, a: rds }
+resultados:
+  - es: >-
+      La primera versión estuvo desplegada en AWS entre enero y octubre de 2026.
+    en: >-
+      The first version was deployed on AWS from January to October 2026.
+  - es: >-
+      La segunda versión funciona de punta a punta en local y está empaquetada para
+      Lambda. Su infraestructura está definida, pero aún no encendida.
+    en: >-
+      The second version works end to end locally and is packaged for Lambda. Its
+      infrastructure is defined but not switched on yet.
+  - es: >-
+      59 casos de prueba en el backend, que corren sin red ni base de datos, y 9 en la
+      app.
+    en: >-
+      59 backend test cases that run with no network or database, plus 9 in the app.
+  - es: >-
+      294 commits en 19 meses como único autor.
+    en: >-
+      294 commits over 19 months as the sole author.
+aprendizajes:
+  - es: >-
+      Pasar de credenciales en variables de entorno a identidades sin secretos: rol de
+      instancia en Elastic Beanstalk y token IAM para RDS.
+    en: >-
+      Moving from credentials in environment variables to secretless identities: an
+      instance role on Elastic Beanstalk and IAM tokens for RDS.
+  - es: >-
+      Diseñar para Lambda: sin estado ni disco, una conexión por instancia y concurrencia
+      reservada para proteger la base.
+    en: >-
+      Designing for Lambda: no state or disk, one connection per instance and reserved
+      concurrency to protect the database.
+  - es: >-
+      Un contrato de errores estable (mensaje y código) deja que la app decida sin
+      interpretar textos, y evita filtrar detalles internos.
+    en: >-
+      A stable error contract (message and code) lets the app decide without parsing
+      text, and avoids leaking internal details.
+  - es: >-
+      Refactorizar un monolito de más de 1.700 líneas a módulos con puertos y adaptadores
+      abarata las pruebas: los tests usan dobles en memoria.
+    en: >-
+      Refactoring a monolith of over 1,700 lines into modules with ports and adapters
+      makes testing cheap: tests run on in-memory doubles.
+  - es: >-
+      En Android, los permisos de ubicación tienen que degradar bien: que el usuario los
+      niegue no puede impedir el marcaje.
+    en: >-
+      On Android, location permissions have to degrade gracefully: a user denying them
+      must not block clocking in.

@@ -1,0 +1,20 @@
+orden: 1
+area:
+  es: Frontend web
+  en: Web frontend
+trabajo:
+  - "Next.js"
+  - "React"
+  - "TypeScript"
+  - "Tailwind CSS"
+  - "Three.js"
+duoc:
+  - "React"
+  - "TypeScript"
+  - "Vite"
+  - "React Router"
+  - "Bootstrap"
+  - "HTML · CSS · JavaScript"
+personal:
+  - "Astro"
+  - "Tailwind CSS"

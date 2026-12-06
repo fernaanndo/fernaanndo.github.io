@@ -1,0 +1,70 @@
+---
+/** Fila del listado completo de proyectos: densa, tipo tabla de despliegues. */
+import Icono from '@/components/Icono.astro';
+import type { Lang } from '@/i18n/ui';
+import { anioDe, rutaProyecto, useT } from '@/i18n/utils';
+import { colorEstado, type Proyecto } from '@/lib/proyectos';
+
+interface Props {
+  proyecto: Proyecto;
+  numero: number;
+  lang: Lang;
+}
+
+const { proyecto, numero, lang } = Astro.props;
+const t = useT(lang);
+const d = proyecto.data;
+const indice = String(numero).padStart(2, '0');
+---
+
+<li
+  class="fila border-b border-line"
+  data-proyecto
+  data-origen={d.origen}
+  data-tipos={d.tipos.join(' ')}
+>
+  <a
+    href={rutaProyecto(d.ruta, lang)}
+    class="group grid grid-cols-[2.25rem_1fr_auto] items-baseline gap-x-3 gap-y-2 py-5 transition-colors duration-200 md:grid-cols-[3rem_minmax(0,1.5fr)_minmax(0,1fr)_7.5rem_1.5rem] md:gap-x-6 md:py-6"
+  >
+    <span class="mono text-faint transition-colors group-hover:text-accent" aria-hidden="true">
+      {indice}
+    </span>
+
+    <div class="min-w-0">
+      <h2
+        class="stretch-display text-[clamp(1.1rem,2vw,1.5rem)] leading-tight font-bold tracking-tight transition-colors group-hover:text-accent"
+        style={`view-transition-name: titulo-${proyecto.id}`}
+      >
+        {d.titulo[lang]}
+      </h2>
+      <p class="mt-1.5 max-w-[60ch] text-[0.95rem] leading-relaxed text-soft">
+        {d.resumen[lang]}
+      </p>
+    </div>
+
+    <Icono
+      nombre="flecha-diagonal"
+      tam={18}
+      class="col-start-3 row-start-1 self-start text-faint transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent md:col-start-5"
+    />
+
+    <ul
+      class="col-span-2 col-start-2 flex flex-wrap gap-1.5 md:col-span-1 md:col-start-3 md:row-start-1"
+      aria-label={t('ficha.stack')}
+    >
+      {d.etiquetas.map((etiqueta) => <li class="chip">{etiqueta}</li>)}
+    </ul>
+
+    <div
+      class="label col-span-2 col-start-2 flex flex-wrap items-center gap-x-4 gap-y-1 md:col-span-1 md:col-start-4 md:row-start-1 md:flex-col md:items-start md:gap-1.5"
+    >
+      <span class="text-soft">{t(`origen.${d.origen}`)}</span>
+      <span class="flex items-center gap-2">
+        <span class="led" style={`--led: ${colorEstado(d.estado)}`} aria-hidden="true"></span>
+        {t(`estado.${d.estado}`)}
+      </span>
+      <span>{anioDe(d.periodo.fin ?? d.periodo.inicio)}</span>
+    </div>
+  </a>
+</li>

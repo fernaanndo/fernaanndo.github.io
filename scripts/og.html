@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: "Archivo Variable";
+    src: url("../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2-variations");
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+  }
+  @font-face {
+    font-family: "JetBrains Mono Variable";
+    src: url("../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+    font-weight: 100 800;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; }
+  body {
+    background: #0a0e0c;
+    color: #e9f0ec;
+    font-family: "Archivo Variable", sans-serif;
+    position: relative;
+    overflow: hidden;
+  }
+  .puntos {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(233, 240, 236, 0.09) 1px, transparent 1.4px);
+    background-size: 22px 22px;
+  }
+  .brillo {
+    position: absolute; right: -180px; top: -220px; width: 760px; height: 760px;
+    background: radial-gradient(closest-side, rgba(197, 244, 92, 0.16), transparent 70%);
+  }
+  .marco { position: absolute; inset: 44px; border: 1px solid rgba(233, 240, 236, 0.16); }
+  .marco::before, .marco::after {
+    content: ""; position: absolute; width: 18px; height: 18px; border: 2px solid #c5f45c;
+  }
+  .marco::before { left: -1px; top: -1px; border-right: 0; border-bottom: 0; }
+  .marco::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; }
+  .titulo-marco {
+    position: absolute; left: 76px; top: 33px; padding: 0 14px; background: #0a0e0c;
+    font-family: "JetBrains Mono Variable", monospace; font-size: 19px; color: #9aa8a0;
+    letter-spacing: 0.02em;
+  }
+  .titulo-marco b { color: #c5f45c; font-weight: 500; }
+  .contenido { position: absolute; left: 92px; right: 92px; top: 122px; }
+  .etiqueta {
+    font-family: "JetBrains Mono Variable", monospace; font-size: 20px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: #9aa8a0; display: flex; align-items: center; gap: 14px;
+  }
+  .led { width: 11px; height: 11px; border-radius: 50%; background: #c5f45c; box-shadow: 0 0 0 5px rgba(197, 244, 92, 0.18); }
+  h1 {
+    /* 0.95 deja espacio a la tilde de la Á, que sube hasta 0,88 em (igual que en el sitio). */
+    margin-top: 26px; font-size: 118px; line-height: 0.95; font-weight: 800;
+    font-stretch: 125%; letter-spacing: -0.035em; text-transform: uppercase;
+  }
+  h1 i { display: inline-block; width: 0.2em; height: 0.2em; background: #c5f45c; margin-left: 0.06em; }
+  .bajada { margin-top: 30px; font-size: 32px; line-height: 1.25; font-weight: 400; white-space: nowrap; color: #cfd8d2; }
+  .bajada b { color: #c5f45c; font-weight: 500; }
+  .pie {
+    position: absolute; left: 92px; right: 92px; bottom: 84px; display: flex; justify-content: space-between;
+    align-items: center; font-family: "JetBrains Mono Variable", monospace; font-size: 21px; color: #9aa8a0;
+  }
+  .chips { display: flex; gap: 10px; }
+  .chip { border: 1px solid rgba(233, 240, 236, 0.22); padding: 7px 14px; color: #e9f0ec; }
+</style>
+</head>
+<body>
+  <div class="puntos"></div>
+  <div class="brillo"></div>
+  <div class="marco"></div>
+  <div class="titulo-marco"><b>~/</b>fernando.catalan</div>
+  <div class="contenido">
+    <div class="etiqueta"><span class="led"></span>Santiago, Chile&nbsp;&nbsp;/&nbsp;&nbsp;Full stack · DevOps</div>
+    <h1>Fernando<br />Catalán<i></i></h1>
+    <p class="bajada" data-en="Web and mobile apps, taken to &lt;b&gt;production in the cloud&lt;/b&gt;.">Aplicaciones web y móviles, llevadas a <b>producción en la nube</b>.</p>
+  </div>
+  <div class="pie">
+    <div class="chips"><span class="chip">web</span><span class="chip" data-en="mobile">móvil</span><span class="chip">cloud</span><span class="chip" data-en="data">datos</span></div>
+    <span>fernaanndo.github.io</span>
+  </div>
+  <script>
+    // Con ?lang=en se usan los textos de data-en (lo pide scripts/generar-og.sh).
+    if (new URLSearchParams(location.search).get('lang') === 'en') {
+      document.documentElement.lang = 'en';
+      document.querySelectorAll('[data-en]').forEach((el) => {
+        el.innerHTML = el.dataset.en;
+      });
+    }
+  </script>
+</body>
+</html>

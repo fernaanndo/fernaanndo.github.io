@@ -1,0 +1,448 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+/* El tema vive en <html data-theme="dark|light">. Oscuro es el tema por defecto. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+@theme inline {
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --color-bg: var(--bg);
+  --color-raise: var(--bg-raise);
+  --color-sunk: var(--bg-sunk);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-soft: var(--ink-soft);
+  --color-faint: var(--ink-faint);
+  --color-accent: var(--accent);
+  --color-fill: var(--accent-fill);
+  --color-on-fill: var(--accent-on-fill);
+  --color-warn: var(--warn);
+  --color-info: var(--info);
+
+  --breakpoint-xs: 26rem;
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0e0c;
+  --bg-raise: #101614;
+  --bg-sunk: #060908;
+  --line: #1d2824;
+  --line-strong: #2d3d37;
+  --ink: #e9f0ec;
+  --ink-soft: #aab8b1;
+  --ink-faint: #7f8f88;
+  --accent: #c5f45c;
+  --accent-fill: #c5f45c;
+  --accent-on-fill: #0a0e0c;
+  --warn: #ffb84d;
+  --info: #7ad7f0;
+  --dot: rgb(233 240 236 / 0.09);
+  --glow: rgb(197 244 92 / 0.1);
+  --grain-opacity: 0.05;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f1e9;
+  --bg-raise: #faf9f4;
+  --bg-sunk: #e8e5da;
+  --line: #d7d3c6;
+  --line-strong: #b4af9f;
+  --ink: #111714;
+  --ink-soft: #414d47;
+  --ink-faint: #5b6761;
+  --accent: #17663a;
+  --accent-fill: #c5f45c;
+  --accent-on-fill: #0a0e0c;
+  --warn: #9a5b00;
+  --info: #0b6a85;
+  --dot: rgb(17 23 20 / 0.13);
+  --glow: rgb(197 244 92 / 0.35);
+  --grain-opacity: 0.035;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  /* Grano sutil sobre toda la página: le quita lo plano al fondo. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+
+  ::selection {
+    background: var(--accent-fill);
+    color: var(--accent-on-fill);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-stretch: 125%;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  code,
+  kbd,
+  samp {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+  }
+
+  /* Código en línea dentro de texto corrido. */
+  :where(p, li, dd) > code {
+    padding: 0.08em 0.36em;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--bg-raise);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  strong {
+    font-weight: 650;
+    color: var(--ink);
+  }
+}
+
+@layer components {
+  /* Contenedor de página. */
+  .wrap {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+  }
+
+  /* Etiqueta monoespaciada: rótulos de ficha técnica. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+  }
+
+  /* Marco con el título incrustado en el borde. */
+  .frame {
+    position: relative;
+    border: 1px solid var(--line-strong);
+    background: color-mix(in oklab, var(--bg-raise) 82%, transparent);
+  }
+
+  .frame > .frame-title {
+    position: absolute;
+    top: 0;
+    left: 0.875rem;
+    translate: 0 -50%;
+    padding-inline: 0.5rem;
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    /* Un título largo (la ruta de una ficha) se corta con puntos suspensivos en el borde. */
+    max-width: calc(100% - 1.75rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .frame > .frame-note {
+    position: absolute;
+    top: 0;
+    right: 0.875rem;
+    translate: 0 -50%;
+    padding-inline: 0.5rem;
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+
+  /* Marcas de registro en las esquinas de un bloque. */
+  .ticks {
+    position: relative;
+  }
+
+  .ticks::before,
+  .ticks::after {
+    content: "";
+    position: absolute;
+    width: 0.625rem;
+    height: 0.625rem;
+    pointer-events: none;
+    border-color: var(--accent);
+    border-style: solid;
+  }
+
+  .ticks::before {
+    top: -1px;
+    left: -1px;
+    border-width: 1px 0 0 1px;
+  }
+
+  .ticks::after {
+    right: -1px;
+    bottom: -1px;
+    border-width: 0 1px 1px 0;
+  }
+
+  /* Enlace de texto con subrayado que se enciende. */
+  .link {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition:
+      color 0.18s ease,
+      text-decoration-color 0.18s ease;
+  }
+
+  .link:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  /* Chip de tecnología. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.71875rem;
+    line-height: 1.35;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  /* Botones. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    padding: 0.8rem 1.15rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    background: transparent;
+    cursor: pointer;
+    transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease,
+      translate 0.18s ease;
+  }
+
+  .btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-primary {
+    border-color: var(--accent-fill);
+    background: var(--accent-fill);
+    color: var(--accent-on-fill);
+    font-weight: 600;
+  }
+
+  .btn-primary:hover {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .btn .arrow {
+    transition: translate 0.18s ease;
+  }
+
+  .btn:hover .arrow {
+    translate: 0.2rem 0;
+  }
+
+  /* Luz de estado. */
+  .led {
+    display: inline-block;
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--led, var(--accent));
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--led, var(--accent)) 22%, transparent);
+  }
+
+  .led-live {
+    animation: pulso 2.4s ease-in-out infinite;
+  }
+}
+
+@layer utilities {
+  .stretch-display {
+    font-stretch: 125%;
+  }
+
+  .stretch-normal {
+    font-stretch: 100%;
+  }
+
+  .stretch-tight {
+    font-stretch: 78%;
+  }
+
+  /* Trama de puntos que se desvanece hacia abajo. */
+  .bg-dots {
+    background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+  }
+
+  .bg-glow {
+    background-image: radial-gradient(42rem 26rem at 88% -8%, var(--glow), transparent 70%);
+  }
+
+  /* Entrada escalonada al cargar: usar con style="--i: n". */
+  .reveal {
+    animation: subir 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms + 60ms);
+  }
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    translate: 0 0.9rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes parpadeo {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes pulso {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--led, var(--accent)) 22%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--led, var(--accent)) 4%, transparent);
+  }
+}
+
+/* Transiciones entre páginas, nativas del navegador (sin JavaScript). */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal,
+  .led-live {
+    animation: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body::before {
+    display: none;
+  }
+}

@@ -1,0 +1,698 @@
+---
+/**
+ * Currículum imprimible en A4. Es una página independiente, sin el layout del sitio:
+ * `pnpm cv` la imprime con Chrome y deja los PDF en /public. Se arma con los mismos
+ * datos del portafolio, así que no hay un segundo lugar donde mantener el contenido.
+ */
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import { getCollection } from 'astro:content';
+import { certificaciones, idiomas } from '@/data/certificaciones';
+import { perfil } from '@/data/perfil';
+import { sitio } from '@/data/sitio';
+import { htmlLang, type Lang } from '@/i18n/ui';
+import { enLinea, fechaCorta, otroIdioma, periodoTexto, rutaProyecto, rutas, useT } from '@/i18n/utils';
+import { build } from '@/lib/build';
+import { proyectosOrdenados } from '@/lib/proyectos';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+const otro = otroIdioma(lang);
+
+const absoluta = (ruta: string) => new URL(ruta, Astro.site).href;
+const sinEsquema = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const porOrden = (a: { data: { orden: number } }, b: { data: { orden: number } }) =>
+  a.data.orden - b.data.orden;
+
+const experiencia = (await getCollection('experiencia')).sort(porOrden);
+const formacion = (await getCollection('formacion')).sort(porOrden);
+const stack = (await getCollection('stack')).sort(porOrden);
+const proyectos = await proyectosOrdenados();
+const porId = new Map(proyectos.map((p) => [p.id, p]));
+/** Los proyectos de trabajo ya aparecen en la experiencia, enlazados desde cada logro. */
+const propios = proyectos.filter((p) => p.data.origen !== 'trabajo');
+
+// Si una ficha de trabajo no está enlazada desde ningún logro, quedaría fuera del CV sin aviso.
+const enlazados = new Set(experiencia.flatMap((e) => e.data.logros.map((l) => l.proyecto)));
+const sueltos = proyectos.filter((p) => p.data.origen === 'trabajo' && !enlazados.has(p.id));
+if (sueltos.length > 0) {
+  throw new Error(
+    `CV: enlaza estos proyectos de trabajo desde un logro de src/content/experiencia/: ${sueltos
+      .map((p) => p.id)
+      .join(', ')}.`,
+  );
+}
+
+/** Enlace a la ficha de un proyecto. El nombre accesible empieza con el texto visible. */
+function ficha(id: string | undefined) {
+  if (!id) return undefined;
+  const proyecto = porId.get(id);
+  if (!proyecto) throw new Error(`CV: no existe el proyecto "${id}".`);
+  return {
+    href: absoluta(rutaProyecto(proyecto.data.ruta, lang)),
+    etiqueta: `${t('ficha.ver')}: ${proyecto.data.titulo[lang]}`,
+  };
+}
+
+/** Las tres columnas de la matriz (trabajo, Duoc y personal) en una sola lista por área. */
+const tecnologias = stack.map((s) => ({
+  area: s.data.area[lang],
+  items: [...new Set([...s.data.trabajo, ...s.data.duoc, ...s.data.personal])],
+}));
+
+const titular = perfil.titular[lang].replace(/<[^>]+>/g, '');
+
+const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+const escapar = (texto: string) => texto.replace(/[&<>"]/g, (c) => ESCAPES[c] ?? c);
+
+/**
+ * Lista separada por « · » que solo se corta entre elementos: cada nombre queda entero
+ * y el separador nunca abre una línea. Con `sigue`, el último también lleva separador.
+ */
+function lista(items: readonly string[], sigue = false): string {
+  return items
+    .map((item, i) => {
+      const separador = i < items.length - 1 || sigue ? ' ·' : '';
+      return `<span class="nw">${escapar(item)}${separador}</span>`;
+    })
+    .join(' ');
+}
+/**
+ * Certificaciones con emisor y fecha; si hay URL, el nombre enlaza a la credencial. Pueden
+ * cortarse por dentro (son largas), pero el separador queda pegado al anterior con un
+ * espacio duro, así que nunca abre una línea.
+ */
+const listaCertificaciones = certificaciones
+  .map((c, i) => {
+    const detalle = [c.emisor, c.fecha && fechaCorta(c.fecha, lang)].filter(Boolean).join(', ');
+    const nombre = c.url
+      ? `<a class="credencial" href="${escapar(c.url)}">${escapar(c.nombre)}</a>`
+      : escapar(c.nombre);
+    return `${nombre} (${escapar(detalle)})${i < certificaciones.length - 1 ? '\u00a0·' : ''}`;
+  })
+  .join(' ');
+const listaIdiomas = lista(idiomas.map((i) => `${i.idioma[lang]} (${i.nivel[lang]})`));
+
+const web = absoluta(rutas.inicio[lang]);
+const { usuario, dominio } = sitio.correo;
+---
+
+<!doctype html>
+<html lang={htmlLang[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${sitio.nombre} · ${t('cv.titulo')}`}</title>
+    <meta name="description" content={sitio.descripcion[lang]} />
+    <meta name="author" content={sitio.nombre} />
+    <meta name="robots" content="noindex" />
+    {/* Marca para `pnpm cv`: esta página se imprime en ese PDF de /public. */}
+    {sitio.cv[lang] && <meta name="cv-pdf" content={sitio.cv[lang]} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <nav class="barra" aria-label={t('cv.titulo')}>
+      <a href={rutas.inicio[lang]}>← {t('cv.volver')}</a>
+      <span class="barra-acciones">
+        <a href={rutas.cv[otro]} hreflang={htmlLang[otro]} lang={htmlLang[otro]}>
+          {t(`idioma.${otro}`)}
+        </a>
+        {
+          sitio.cv[lang] && (
+            <a href={sitio.cv[lang]} class="boton" download>
+              {t('cv.descargar')}
+            </a>
+          )
+        }
+      </span>
+    </nav>
+
+    <main class="hoja">
+      <header class="cabeza">
+        <div>
+          <h1>{sitio.nombre}</h1>
+          <p class="rol">{sitio.rol[lang]}</p>
+        </div>
+        <ul class="contacto">
+          <li>{sitio.ubicacion[lang]}</li>
+          <li>
+            <a href="#" data-correo-usuario={usuario} data-correo-dominio={dominio}>
+              <span data-correo-texto>{usuario} [arroba] {dominio}</span>
+            </a>
+          </li>
+          <li><a href={sitio.github}>{sinEsquema(sitio.github)}</a></li>
+          {
+            sitio.linkedin && (
+              <li>
+                <a href={sitio.linkedin}>{sinEsquema(sitio.linkedin)}</a>
+              </li>
+            )
+          }
+          <li><a href={web}>{sinEsquema(web)}</a></li>
+        </ul>
+      </header>
+
+      <section aria-labelledby="cv-perfil">
+        <h2 id="cv-perfil">{t('cv.perfil')}</h2>
+        <p class="titular">{titular}</p>
+        <p class="texto">{perfil.bajada[lang]}</p>
+        <p class="cifras">
+          {
+            perfil.cifras.map((cifra, i) => (
+              <>
+                {i > 0 && ' '}
+                <span class="nw">
+                  <strong>{cifra.valor}</strong> {cifra.etiqueta[lang]}
+                  {i < perfil.cifras.length - 1 && ' ·'}
+                </span>
+              </>
+            ))
+          }
+        </p>
+      </section>
+
+      <section aria-labelledby="cv-experiencia">
+        <h2 id="cv-experiencia">{t('cv.experiencia')}</h2>
+        {
+          experiencia.map((item) => {
+            const d = item.data;
+            return (
+              <article class="item">
+                <div class="item-cabeza">
+                  <h3>{d.cargo[lang]}</h3>
+                  <p class="periodo">{periodoTexto(d.periodo, lang, t('exp.actualidad'))}</p>
+                </div>
+                <p class="org">
+                  {d.organizacion[lang]}
+                  {d.lugar && <span class="lugar">{` · ${d.lugar[lang]}`}</span>}
+                </p>
+                <p class="texto" set:html={enLinea(d.resumen[lang])} />
+                {d.logros.length > 0 && (
+                  <ul class="logros">
+                    {d.logros.map((logro) => {
+                      const enlace = ficha(logro.proyecto);
+                      return (
+                        <li>
+                          <span set:html={enLinea(logro.texto[lang])} />
+                          {enlace && (
+                            <>
+                              {'\u00a0'}
+                              <a href={enlace.href} class="ficha" aria-label={enlace.etiqueta}>
+                                {t('ficha.ver')}
+                              </a>
+                            </>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </article>
+            );
+          })
+        }
+      </section>
+
+      <section aria-labelledby="cv-proyectos">
+        <h2 id="cv-proyectos">{t('cv.proyectos')}</h2>
+        {
+          propios.map((proyecto) => {
+            const d = proyecto.data;
+            const enlace = ficha(proyecto.id)!;
+            return (
+              <article class="item proyecto">
+                <div class="item-cabeza">
+                  <h3>{d.titulo[lang]}</h3>
+                  <p class="periodo">
+                    {t(`origen.${d.origen}`)} · {periodoTexto(d.periodo, lang, t('ficha.actualidad'))}
+                  </p>
+                </div>
+                <p class="texto" set:html={enLinea(d.resumen[lang])} />
+                <p class="etiquetas">
+                  <Fragment set:html={lista(d.etiquetas, true)} />{' '}
+                  <a href={enlace.href} class="ficha" aria-label={enlace.etiqueta}>
+                    {t('ficha.ver')}
+                  </a>
+                </p>
+              </article>
+            );
+          })
+        }
+      </section>
+
+      <section aria-labelledby="cv-formacion">
+        <h2 id="cv-formacion">{t('cv.formacion')}</h2>
+        {
+          formacion.map((item) => {
+            const d = item.data;
+            return (
+              <article class="item">
+                <div class="item-cabeza">
+                  <h3>{d.titulo[lang]}</h3>
+                  <p class="periodo">{periodoTexto(d.periodo, lang, t('exp.actualidad'))}</p>
+                </div>
+                <p class="org">
+                  {d.institucion[lang]}
+                  {d.estado && <span class="lugar">{` · ${d.estado[lang]}`}</span>}
+                </p>
+                {d.resumen && <p class="texto" set:html={enLinea(d.resumen[lang])} />}
+                {d.bloques.length > 0 && (
+                  <ul class="cursos">
+                    {d.bloques.map((bloque) => (
+                      <li>
+                        <span class="clave">{bloque.titulo[lang]}:</span>{' '}
+                        <Fragment set:html={lista(bloque.items.map((curso) => curso.nombre[lang]))} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            );
+          })
+        }
+        {
+          (certificaciones.length > 0 || idiomas.length > 0) && (
+            <ul class="cursos extra">
+              {certificaciones.length > 0 && (
+                <li>
+                  <span class="clave">{t('formacion.certificaciones')}:</span>{' '}
+                  <Fragment set:html={listaCertificaciones} />
+                </li>
+              )}
+              {idiomas.length > 0 && (
+                <li>
+                  <span class="clave">{t('formacion.idiomas')}:</span>{' '}
+                  <Fragment set:html={listaIdiomas} />
+                </li>
+              )}
+            </ul>
+          )
+        }
+      </section>
+
+      <section aria-labelledby="cv-tecnologias">
+        <h2 id="cv-tecnologias">{t('cv.tecnologias')}</h2>
+        <dl class="tecnologias">
+          {
+            tecnologias.map((fila) => (
+              <div>
+                <dt>{fila.area}</dt>
+                <dd set:html={lista(fila.items)} />
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <footer class="pie">
+        <span>
+          {t('cv.web')} <a href={web}>{sinEsquema(web)}</a>
+        </span>
+        {/* data-fecha: la huella del CV (scripts/cv-comun.mjs) no cuenta la fecha de compilación. */}
+        <span>{t('cv.actualizado')} <span data-fecha>{build.fecha}</span></span>
+      </footer>
+    </main>
+
+    <script is:inline>
+      // La dirección se arma aquí para no dejarla completa en el HTML.
+      document.querySelectorAll('[data-correo-usuario]').forEach(function (enlace) {
+        var direccion = enlace.dataset.correoUsuario + '@' + enlace.dataset.correoDominio;
+        enlace.href = 'mailto:' + direccion;
+        var texto = enlace.querySelector('[data-correo-texto]');
+        if (texto) texto.textContent = direccion;
+      });
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  @page {
+    size: A4;
+    margin: 11mm 14mm;
+  }
+
+  :root {
+    --ink: #111714;
+    --soft: #3b4641;
+    --faint: #5b6761;
+    --line: #d7d3c6;
+    --accent: #17663a;
+    --sans: 'Archivo Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: #e6e3da;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 9.2pt;
+    line-height: 1.36;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  .nw {
+    white-space: nowrap;
+  }
+
+  strong {
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.86em;
+  }
+
+  /* Barra de la vista en pantalla; no se imprime. */
+  .barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 18px 4px;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+
+  .barra a {
+    color: var(--ink);
+    text-underline-offset: 3px;
+  }
+
+  .barra-acciones {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .barra .boton {
+    padding: 8px 14px;
+    background: var(--ink);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .barra .boton:hover,
+  .barra .boton:focus-visible {
+    background: var(--accent);
+  }
+
+  .hoja {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto 48px;
+    padding: 12mm 14mm;
+    background: #fff;
+    box-shadow:
+      0 1px 3px rgb(0 0 0 / 0.08),
+      0 16px 48px rgb(0 0 0 / 0.1);
+  }
+
+  .cabeza {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8mm;
+    padding-bottom: 3.5mm;
+    border-bottom: 1.4pt solid var(--ink);
+  }
+
+  h1 {
+    font-size: 25pt;
+    font-weight: 700;
+    font-stretch: 90%;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .rol {
+    margin-top: 2.2mm;
+    font-family: var(--mono);
+    font-size: 9pt;
+    color: var(--accent);
+  }
+
+  .contacto {
+    list-style: none;
+    font-family: var(--mono);
+    font-size: 7.8pt;
+    line-height: 1.55;
+    text-align: right;
+    color: var(--soft);
+  }
+
+  .contacto a {
+    text-decoration: none;
+  }
+
+  section {
+    margin-top: 4.4mm;
+  }
+
+  h2 {
+    margin-bottom: 2.4mm;
+    padding-bottom: 1.1mm;
+    border-bottom: 0.6pt solid var(--line);
+    font-family: var(--mono);
+    font-size: 7.8pt;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    break-after: avoid;
+  }
+
+  .titular {
+    font-size: 10.6pt;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .texto {
+    margin-top: 1.2mm;
+    color: var(--soft);
+  }
+
+  .cifras {
+    margin-top: 1.6mm;
+    font-family: var(--mono);
+    font-size: 7.8pt;
+    color: var(--soft);
+  }
+
+  .item + .item {
+    margin-top: 3.2mm;
+  }
+
+  .item-cabeza {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 5mm;
+    break-after: avoid;
+  }
+
+  h3 {
+    font-size: 10.6pt;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+
+  .periodo {
+    flex: none;
+    font-family: var(--mono);
+    font-size: 7.8pt;
+    color: var(--soft);
+    white-space: nowrap;
+  }
+
+  .org {
+    margin-top: 0.4mm;
+    font-family: var(--mono);
+    font-size: 8pt;
+    color: var(--accent);
+    break-after: avoid;
+  }
+
+  .lugar {
+    color: var(--faint);
+  }
+
+  .logros,
+  .cursos {
+    display: grid;
+    gap: 1mm;
+    margin-top: 1.6mm;
+    list-style: none;
+  }
+
+  /*
+   * La viñeta va en el flujo, con sangría negativa, y no en posición absoluta: Chrome
+   * escribe los elementos posicionados al final de cada página del PDF, y el texto que
+   * se copia o que lee un ATS saldría desordenado.
+   */
+  .logros li,
+  .cursos li {
+    padding-left: 4mm;
+    color: var(--soft);
+    break-inside: avoid;
+  }
+
+  .logros li::before,
+  .cursos li::before {
+    content: '›';
+    display: inline-block;
+    width: 4mm;
+    margin-left: -4mm;
+    padding-left: 0.5mm;
+    line-height: 1;
+    font-family: var(--mono);
+    color: var(--accent);
+  }
+
+  /* Certificaciones e idiomas, al final de Formación: separados como un ítem más y sin
+     viñeta, para que no parezcan parte del último estudio. */
+  .extra {
+    margin-top: 3.2mm;
+  }
+
+  .extra li {
+    padding-left: 0;
+  }
+
+  .extra li::before {
+    content: none;
+  }
+
+  .credencial {
+    text-decoration-thickness: 0.5pt;
+    text-underline-offset: 1.5pt;
+  }
+
+  .clave {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .ficha {
+    font-family: var(--mono);
+    font-size: 7.4pt;
+    color: var(--accent);
+    white-space: nowrap;
+    text-decoration-thickness: 0.5pt;
+    text-underline-offset: 1.5pt;
+  }
+
+  .proyecto {
+    break-inside: avoid;
+  }
+
+  .etiquetas {
+    margin-top: 1mm;
+    font-family: var(--mono);
+    font-size: 7.4pt;
+    color: var(--faint);
+  }
+
+  .tecnologias {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2mm 8mm;
+  }
+
+  .tecnologias div {
+    break-inside: avoid;
+  }
+
+  .tecnologias dt {
+    font-family: var(--mono);
+    font-size: 7.4pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .tecnologias dd {
+    color: var(--soft);
+  }
+
+  .pie {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2mm 6mm;
+    margin-top: 6mm;
+    padding-top: 2mm;
+    border-top: 0.6pt solid var(--line);
+    font-family: var(--mono);
+    font-size: 7.2pt;
+    color: var(--faint);
+    break-inside: avoid;
+  }
+
+  /* Al final, para que se impongan a las reglas base. */
+  @media screen and (max-width: 220mm) {
+    .hoja {
+      width: auto;
+      min-height: 0;
+      margin: 0 8px 32px;
+      padding: 22px 18px;
+    }
+
+    .cabeza {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .contacto {
+      text-align: left;
+    }
+  }
+
+  /* En un teléfono, las tecnologías van en una columna: en dos no caben los nombres largos. */
+  @media screen and (max-width: 560px) {
+    .tecnologias {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media print {
+    body {
+      background: #fff;
+    }
+
+    .barra {
+      display: none;
+    }
+
+    .hoja {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+  }
+</style>

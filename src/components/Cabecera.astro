@@ -1,0 +1,171 @@
+---
+import Icono from '@/components/Icono.astro';
+import { secciones, sitio } from '@/data/sitio';
+import { htmlLang, type Lang, type Texto } from '@/i18n/ui';
+import { otroIdioma, rutaSeccion, rutas, useT } from '@/i18n/utils';
+
+interface Props {
+  lang: Lang;
+  alternas: Texto;
+}
+
+const { lang, alternas } = Astro.props;
+const t = useT(lang);
+const otro = otroIdioma(lang);
+
+const ruta = Astro.url.pathname;
+const enProyectos = ruta.startsWith(rutas.proyectos[lang]);
+
+const enlaces = [
+  { href: rutas.proyectos[lang], texto: t('nav.proyectos'), activo: enProyectos },
+  { href: rutaSeccion(secciones.experiencia[lang], lang), texto: t('nav.experiencia'), activo: false },
+  { href: rutaSeccion(secciones.stack[lang], lang), texto: t('nav.stack'), activo: false },
+  { href: rutaSeccion(secciones.formacion[lang], lang), texto: t('nav.formacion'), activo: false },
+  { href: rutaSeccion(secciones.contacto[lang], lang), texto: t('nav.contacto'), activo: false },
+];
+---
+
+<header
+  class="sticky top-0 z-50 border-b border-line bg-bg/85 backdrop-blur-md supports-[backdrop-filter]:bg-bg/70"
+>
+  <div class="wrap flex h-14 items-center justify-between gap-2 sm:gap-3">
+    <a
+      href={rutas.inicio[lang]}
+      class="mono -ml-1 flex min-w-0 items-center gap-0 rounded-sm max-[360px]:text-xs px-1 py-1 font-medium text-ink transition-colors hover:text-accent"
+      aria-label={`${sitio.nombre}: ${t('nav.inicio')}`}
+    >
+      <span class="text-accent" aria-hidden="true">~/</span>
+      <span class="truncate">{sitio.marca}</span>
+      <span class="ml-0.5 inline-block h-[1.05em] w-[0.5em] translate-y-[0.1em] bg-accent motion-safe:animate-[parpadeo_1.2s_steps(1)_infinite]" aria-hidden="true"></span>
+    </a>
+
+    <nav aria-label={t('nav.principal')} class="hidden md:block">
+      <ul class="flex items-center gap-1">
+        {
+          enlaces.map((e) => (
+            <li>
+              <a
+                href={e.href}
+                aria-current={e.activo ? 'page' : undefined}
+                class="mono rounded-sm px-2.5 py-1.5 text-soft transition-colors hover:text-ink aria-[current=page]:text-accent"
+              >
+                {e.texto}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-1">
+      <a
+        href={alternas[otro]}
+        hreflang={htmlLang[otro]}
+        class="mono flex h-9 items-center gap-1 rounded-sm px-1 text-soft min-[360px]:px-2 transition-colors hover:text-ink"
+        aria-label={`${t('idioma.cambiar')}: ${t(`idioma.${otro}`)}`}
+        data-astro-prefetch
+      >
+        <span class={lang === 'es' ? 'text-accent' : ''} aria-hidden="true">ES</span>
+        <span class="text-faint" aria-hidden="true">/</span>
+        <span class={lang === 'en' ? 'text-accent' : ''} aria-hidden="true">EN</span>
+      </a>
+
+      <button
+        type="button"
+        class="flex h-9 w-8 cursor-pointer items-center justify-center rounded-sm text-soft transition-colors hover:text-accent min-[360px]:w-9"
+        aria-label={t('tema.cambiar')}
+        title={t('tema.cambiar')}
+        data-tema-boton
+      >
+        <Icono nombre="sol" class="hidden light:block" />
+        <Icono nombre="luna" class="block light:hidden" />
+      </button>
+
+      <button
+        type="button"
+        class="group flex h-9 w-8 cursor-pointer items-center justify-center rounded-sm text-soft transition-colors hover:text-accent min-[360px]:w-9 md:hidden"
+        aria-label={t('nav.menu')}
+        aria-expanded="false"
+        aria-controls="menu-movil"
+        data-menu-boton
+        data-etiqueta-abrir={t('nav.menu')}
+        data-etiqueta-cerrar={t('nav.cerrar')}
+      >
+        <Icono nombre="menu" class="block group-aria-expanded:hidden" />
+        <Icono nombre="cerrar" class="hidden group-aria-expanded:block" />
+      </button>
+    </div>
+  </div>
+
+  <nav id="menu-movil" aria-label={t('nav.principal')} class="border-t border-line md:hidden" hidden>
+    <ul class="wrap flex flex-col py-2">
+      {
+        enlaces.map((e, i) => (
+          <li>
+            <a
+              href={e.href}
+              aria-current={e.activo ? 'page' : undefined}
+              class="mono flex items-baseline gap-3 border-b border-line py-3 text-ink last:border-b-0 aria-[current=page]:text-accent"
+            >
+              <span class="text-faint">{String(i + 1).padStart(2, '0')}</span>
+              {e.texto}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const raiz = document.documentElement;
+  const colorTema = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const FONDOS: Record<string, string> = { dark: '#0a0e0c', light: '#f3f1e9' };
+
+  function sincronizarColor() {
+    const tema = raiz.dataset.theme === 'light' ? 'light' : 'dark';
+    colorTema?.setAttribute('content', FONDOS[tema] ?? '#0a0e0c');
+  }
+
+  sincronizarColor();
+
+  document.querySelector('[data-tema-boton]')?.addEventListener('click', () => {
+    const nuevo = raiz.dataset.theme === 'light' ? 'dark' : 'light';
+    raiz.dataset.theme = nuevo;
+    sincronizarColor();
+    try {
+      localStorage.setItem('tema', nuevo);
+    } catch {
+      // Sin almacenamiento disponible el tema dura lo que dura la página.
+    }
+  });
+
+  const boton = document.querySelector<HTMLButtonElement>('[data-menu-boton]');
+  const menu = document.getElementById('menu-movil');
+
+  function cerrarMenu() {
+    if (!boton || !menu) return;
+    menu.hidden = true;
+    boton.setAttribute('aria-expanded', 'false');
+    boton.setAttribute('aria-label', boton.dataset.etiquetaAbrir ?? '');
+  }
+
+  boton?.addEventListener('click', () => {
+    if (!menu) return;
+    const abrir = menu.hidden;
+    menu.hidden = !abrir;
+    boton.setAttribute('aria-expanded', String(abrir));
+    boton.setAttribute(
+      'aria-label',
+      (abrir ? boton.dataset.etiquetaCerrar : boton.dataset.etiquetaAbrir) ?? '',
+    );
+  });
+
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', cerrarMenu));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu && !menu.hidden) {
+      cerrarMenu();
+      boton?.focus();
+    }
+  });
+</script>

@@ -1,0 +1,389 @@
+orden: 1
+destacado: true
+anonimizado: true
+ruta:
+  es: plataforma-de-datos-con-asistente-ia
+  en: data-platform-with-ai-assistant
+titulo:
+  es: Plataforma de datos con asistente de IA
+  en: Data platform with an AI assistant
+resumen:
+  es: >-
+    Unifiqué en PostgreSQL los datos dispersos de una red de liceos y construí un asistente
+    que responde preguntas en lenguaje natural con tool calling sobre Amazon Bedrock. Los
+    permisos se aplican en la base de datos, no en el prompt.
+  en: >-
+    I unified a school network's scattered data in PostgreSQL and built an assistant that
+    answers natural-language questions through tool calling on Amazon Bedrock. Permissions
+    are enforced in the database, not in the prompt.
+origen: trabajo
+tipos: [datos, backend, ia, cloud]
+estado: produccion
+periodo:
+  inicio: "2026-10"
+rol:
+  es: Responsable técnico. Datos, backend, IA e infraestructura
+  en: Technical lead. Data, backend, AI and infrastructure
+equipo:
+  es: Dos personas. Un compañero construyó el panel web sobre el contrato de datos que definí
+  en: Two people. A teammate built the web dashboard on top of the data contract I defined
+etiquetas: [Python, PostgreSQL, Amazon Bedrock, Docker, AWS EC2, GitHub Actions]
+stack:
+  - grupo: { es: Datos, en: Data }
+    items: [PostgreSQL 16, PL/pgSQL, Materialized views, psycopg 3]
+  - grupo: { es: Backend y cargas, en: Backend and pipelines }
+    items: [Python, boto3, openpyxl, httpx, pytest, ruff]
+  - grupo: { es: IA, en: AI }
+    items: [Amazon Bedrock, Converse API, Tool calling, Gemini API]
+  - grupo: { es: Web, en: Web }
+    items: [Next.js 15, React 19, TypeScript, Auth.js, Tailwind CSS 4]
+  - grupo: { es: Infraestructura, en: Infrastructure }
+    items: [AWS EC2 Graviton, Amazon S3, IAM, Systems Manager, Docker Compose, nginx, "Let's Encrypt"]
+  - grupo: { es: CI/CD, en: CI/CD }
+    items: [GitHub Actions, OIDC, SSM Run Command]
+contexto:
+  es: >-
+    Una red de liceos técnico-profesionales tenía su información repartida en sistemas que
+    no se hablan entre sí: el libro de clases digital, el control de asistencia del
+    personal, el aula virtual, las planillas de RR. HH. y los datos oficiales del
+    ministerio.
+
+
+    Soy el responsable técnico del proyecto. Diseñé el modelo de datos, las cargas, el
+    asistente y la infraestructura, y definí el contrato de datos con el que un compañero
+    construyó el panel web.
+  en: >-
+    A network of technical high schools had its information spread across systems that do
+    not talk to each other: the digital class register, the staff attendance system, the
+    virtual classroom, HR spreadsheets and the ministry's official data.
+
+
+    I am the technical lead. I designed the data model, the pipelines, the assistant and
+    the infrastructure, and I defined the data contract a teammate used to build the web
+    dashboard.
+problema:
+  es: >-
+    Responder preguntas simples, como cuántos estudiantes tiene un liceo o qué
+    asistencia lleva un curso, exigía abrir planillas a mano. Las exportaciones del
+    libro de clases son archivos Excel de entre 65 MB y 1 GB, y cada fuente nombra y
+    estructura los datos a su manera.
+
+
+    Además, son datos de menores de edad y de trabajadores: no se pueden exponer
+    libremente ni enviar sin control a un modelo de IA.
+  en: >-
+    Answering simple questions, such as how many students a school has or what a class's
+    attendance looks like, meant opening spreadsheets by hand. Class register exports are
+    Excel files between 65 MB and 1 GB, and every source names and structures its data
+    differently.
+
+
+    On top of that, this is data about minors and employees: it cannot be exposed freely or
+    sent unchecked to an AI model.
+solucion:
+  - es: >-
+      Una base **PostgreSQL 16** unificada con 4 esquemas, 37 tablas, 57 vistas y 43
+      funciones, versionada en 32 migraciones SQL numeradas y con 24 consultas de
+      verificación de calidad.
+    en: >-
+      A unified **PostgreSQL 16** database with 4 schemas, 37 tables, 57 views and 43
+      functions, versioned in 32 numbered SQL migrations and backed by 24 data-quality
+      verification queries.
+  - es: >-
+      Cargas en **Python**, idempotentes y auditadas. Leen los Excel directamente desde S3
+      por rangos de bytes, sin descargarlos, y reducen decenas de millones de filas de
+      asistencia a un resumen por estudiante y día que se carga con `COPY`.
+    en: >-
+      Idempotent, audited **Python** pipelines. They read the Excel files straight from S3
+      using byte ranges, without downloading them, and reduce tens of millions of
+      attendance rows to one summary per student per day, loaded with `COPY`.
+  - es: >-
+      Integración de tres fuentes externas con clientes de solo lectura: la API de
+      asistencia del personal y el aula virtual, con cargas nocturnas automáticas, y los
+      datos abiertos del ministerio, que se cargan con un script cada vez que se publica
+      un año nuevo.
+    en: >-
+      Three external sources integrated through read-only clients: the staff attendance
+      API and the virtual classroom, with automated nightly loads, and the ministry's
+      open data, loaded with a script whenever a new year is published.
+  - es: >-
+      Un asistente que responde en lenguaje natural con **48 herramientas de consulta**
+      (tool calling). Cada herramienta consulta una vista y devuelve el cálculo ya hecho,
+      con la fuente y la fecha de los datos.
+    en: >-
+      An assistant that answers in natural language through **48 query tools** (tool
+      calling). Each tool queries a view and returns the finished calculation, along with
+      the source and the date of the data.
+  - es: >-
+      Una capa de proveedores de IA intercambiable (Amazon Bedrock en producción, Gemini
+      en desarrollo) con reintentos, modelo de respaldo, tiempo límite y corrección de
+      llamadas a herramientas mal formadas.
+    en: >-
+      A swappable AI provider layer (Amazon Bedrock in production, Gemini in development)
+      with retries, a fallback model, timeouts and repair of malformed tool calls.
+  - es: >-
+      Un set de regresión de 83 preguntas que se verifican automáticamente: 55 contra el
+      resultado de una consulta SQL y el resto contra textos esperados, herramientas
+      exigidas y patrones prohibidos. Además, 155 pruebas unitarias que corren sin base
+      de datos, sin S3 y sin IA.
+    en: >-
+      A regression set of 83 questions checked automatically: 55 against the result of a
+      SQL query and the rest against expected text, required tools and forbidden
+      patterns. Plus 155 unit tests that run with no database, no S3 and no AI.
+  - es: >-
+      "Enseñar al asistente": notas que se suman a sus instrucciones sin desplegar, con
+      aprobación obligatoria de una segunda persona, límites de tamaño y registro de
+      auditoría.
+    en: >-
+      "Teach the assistant": notes that are added to its instructions without a deploy,
+      with mandatory approval by a second person, size limits and an audit trail.
+  - es: >-
+      En el sitio web (Next.js), las secciones de administración: uso del asistente por
+      persona, errores, costo real de la IA y lo que el asistente no supo responder. El
+      panel de indicadores y el chat son de mi compañero.
+    en: >-
+      In the web app (Next.js), the admin sections: assistant usage per person, errors,
+      actual AI cost and the questions the assistant could not answer. The metrics
+      dashboard and the chat were built by my teammate.
+  - es: >-
+      El despliegue en AWS: un servidor EC2 Graviton con Docker Compose, respaldo diario
+      cifrado a S3 y CI/CD con GitHub Actions.
+    en: >-
+      The AWS deployment: an EC2 Graviton server running Docker Compose, encrypted daily
+      backups to S3 and CI/CD with GitHub Actions.
+decisiones:
+  - titulo:
+      es: Los permisos viven en la base, no en el prompt
+      en: Permissions live in the database, not in the prompt
+    texto:
+      es: >-
+        A un modelo de lenguaje se le puede convencer de casi cualquier cosa, así que no
+        decide quién ve qué. El asistente se conecta con un rol de solo lectura que solo
+        alcanza vistas agregadas, lo sensible pasa por funciones `security definer`, y la
+        identidad de quien pregunta la entrega la sesión, nunca un argumento que el modelo
+        pueda inventar.
+      en: >-
+        A language model can be talked into almost anything, so it does not decide who
+        sees what. The assistant connects with a read-only role that can only reach
+        aggregated views, sensitive data goes through `security definer` functions, and
+        the asker's identity comes from the session, never from an argument the model
+        could make up.
+  - titulo:
+      es: El modelo no calcula
+      en: The model does not do the math
+    texto:
+      es: >-
+        Los modelos cuentan, suman y ordenan mal. Los totales, rankings y comparaciones
+        salen ya calculados desde SQL o Python; el modelo solo elige la herramienta y
+        redacta la respuesta.
+      en: >-
+        Models are bad at counting, adding and sorting. Totals, rankings and comparisons
+        come precomputed from SQL or Python; the model only picks the tool and writes the
+        answer.
+  - titulo:
+      es: Elegir el modelo con evidencia
+      en: Choosing the model with evidence
+    texto:
+      es: >-
+        Corrí la misma regresión contra varios modelos. Los dos más baratos fallaban más
+        de la mitad de los casos (13 y 16 aciertos de 34, frente a 29 del elegido en esa
+        misma corrida); con la regresión ya ampliada, el elegido llegó a 75 de 78. Quedó
+        el más barato que pasaba la regresión, y cada cambio en la descripción de una
+        herramienta se vuelve a probar antes de publicarse.
+      en: >-
+        I ran the same regression against several models. The two cheapest ones failed
+        more than half of the cases (13 and 16 correct out of 34, against 29 for the one
+        I chose in that same run); once the regression was expanded, the one I chose
+        reached 75 out of 78. I kept the cheapest model that passed, and every change to
+        a tool description is re-tested before it ships.
+  - titulo:
+      es: Privacidad desde el diseño
+      en: Privacy by design
+    texto:
+      es: >-
+        Solo se cargan las columnas necesarias. En las anotaciones se enmascaran RUN,
+        teléfonos y correos y se omiten los textos sensibles, y las vistas del personal
+        solo muestran grupos de cinco o más personas. Es el principio de minimización de
+        la Ley 21.719 llevado al modelo de datos.
+      en: >-
+        Only the columns that are needed get loaded. In behavior notes, national ID
+        numbers, phone numbers and emails are masked and sensitive text is left out, and
+        staff views only show groups of five or more people. It is the data minimization
+        principle of Chile's data protection law (Ley 21.719) applied to the data model.
+  - titulo:
+      es: Un servidor pequeño y bien cerrado
+      en: One small, locked-down server
+    texto:
+      es: >-
+        Para un sistema interno elegí un solo servidor con Docker Compose en vez de
+        servicios administrados: cuesta poco y se opera fácil. A cambio lo endurecí:
+        contenedores de solo lectura y sin capacidades de Linux, administración por
+        Session Manager en vez de SSH, rol IAM de mínimo privilegio y nginx con TLS como
+        única puerta pública.
+      en: >-
+        For an internal system I chose a single server running Docker Compose over managed
+        services: it is cheap and simple to operate. In exchange I hardened it: read-only
+        containers with no Linux capabilities, administration through Session Manager
+        instead of SSH, a least-privilege IAM role and nginx with TLS as the only public
+        entry point.
+arquitectura:
+  nota:
+    es: >-
+      Todo corre en un solo servidor EC2 con Docker Compose, salvo las cargas pesadas
+      del libro de clases y del ministerio, que se ejecutan fuera del servidor y se
+      suben como copia de la base. PostgreSQL y el asistente solo escuchan en la red
+      interna; nginx es la única puerta pública.
+    en: >-
+      Everything runs on a single EC2 server with Docker Compose, except the heavy class
+      register and ministry loads, which run off-server and are uploaded as a database
+      dump. PostgreSQL and the assistant only listen on the internal network; nginx is
+      the only public entry point.
+  columnas:
+    - titulo: { es: Acceso, en: Access }
+      nodos:
+        - id: usuarios
+          nombre: { es: Personal de la red, en: Network staff }
+          detalle: Google Workspace
+          tipo: cliente
+        - id: nginx
+          nombre: { es: nginx, en: nginx }
+          detalle: TLS · rate limit
+          tipo: borde
+    - titulo: { es: Aplicación, en: Application }
+      nodos:
+        - id: sitio
+          nombre: { es: Sitio web, en: Web app }
+          detalle: Next.js · Auth.js
+          tipo: computo
+        - id: asistente
+          nombre: { es: Asistente, en: Assistant }
+          detalle: { es: Python · 48 herramientas, en: Python · 48 tools }
+          tipo: computo
+    - titulo: { es: IA y datos, en: AI and data }
+      nodos:
+        - id: bedrock
+          nombre: { es: Amazon Bedrock, en: Amazon Bedrock }
+          detalle: Converse API
+          tipo: servicio
+        - id: postgres
+          nombre: { es: PostgreSQL 16, en: PostgreSQL 16 }
+          detalle: { es: 57 vistas · 4 roles, en: 57 views · 4 roles }
+          tipo: datos
+        - id: s3
+          nombre: { es: Amazon S3, en: Amazon S3 }
+          detalle: { es: crudos · respaldos, en: raw files · backups }
+          tipo: datos
+    - titulo: { es: Cargas, en: Pipelines }
+      nodos:
+        - id: etl
+          nombre: { es: Cargas Python, en: Python pipelines }
+          detalle: { es: idempotentes · auditadas, en: idempotent · audited }
+          tipo: computo
+    - titulo: { es: Fuentes, en: Sources }
+      nodos:
+        - id: libro
+          nombre: { es: Libro de clases, en: Class register }
+          detalle: { es: Excel · hasta 1 GB, en: Excel · up to 1 GB }
+          tipo: externo
+        - id: asistencia
+          nombre: { es: Asistencia de personal, en: Staff attendance }
+          detalle: { es: API REST, en: REST API }
+          tipo: externo
+        - id: aula
+          nombre: { es: Aula virtual, en: Virtual classroom }
+          detalle: { es: exportación CSV, en: CSV export }
+          tipo: externo
+        - id: ministerio
+          nombre: { es: Ministerio, en: Ministry }
+          detalle: { es: datos abiertos, en: open data }
+          tipo: externo
+  enlaces:
+    - { de: usuarios, a: nginx }
+    - { de: nginx, a: sitio }
+    - { de: sitio, a: asistente }
+    - { de: sitio, a: postgres }
+    - de: asistente
+      a: bedrock
+      etiqueta: { es: tool calling, en: tool calling }
+    - de: asistente
+      a: postgres
+      etiqueta: { es: solo lectura, en: read-only }
+    - { de: postgres, a: s3, punteado: true }
+    - de: etl
+      a: postgres
+      etiqueta: { es: COPY, en: COPY }
+    - { de: libro, a: etl }
+    - { de: asistencia, a: etl }
+    - { de: aula, a: etl }
+    - { de: ministerio, a: etl }
+resultados:
+  - es: >-
+      En producción para uso interno, con despliegue automático en cada merge a `main`:
+      el pipeline asume un rol de AWS por OIDC, sin llaves guardadas, y comprueba la
+      salud del servicio al terminar.
+    en: >-
+      In production for internal use, with an automatic deploy on every merge to `main`:
+      the pipeline assumes an AWS role through OIDC, with no stored keys, and checks
+      service health when it finishes.
+  - es: >-
+      El modelo elegido respondió bien entre 72 y 75 de las 78 preguntas en las cuatro
+      corridas completas más recientes de la regresión.
+    en: >-
+      The chosen model answered between 72 and 75 of the 78 questions correctly across
+      the four most recent full regression runs.
+  - es: >-
+      20 % menos tokens por pregunta tras acortar las instrucciones y las descripciones
+      de las herramientas, con el costo real de la IA registrado por día y modelo.
+    en: >-
+      20% fewer tokens per question after shortening the instructions and the tool
+      descriptions, with actual AI cost tracked per day and per model.
+  - es: >-
+      Datos validados contra la fuente oficial: la especialidad deducida para cada curso
+      coincide en todos los cursos que tienen dato oficial, y el promedio general
+      calculado difiere en promedio 0,04 del oficial.
+    en: >-
+      Data validated against the official source: the track inferred for each class
+      matches in every class that has official data, and the computed grade average is
+      on average 0.04 away from the official one.
+  - es: >-
+      86 pull requests integrados con un flujo de rama de funcionalidad, `develop` y
+      `main`; los últimos 24, desde que existe el CI, con pruebas automáticas en cada
+      uno.
+    en: >-
+      86 pull requests merged through a feature branch → `develop` → `main` flow; the
+      last 24, since CI was set up, with automated tests on each one.
+aprendizajes:
+  - es: >-
+      Las descripciones de las herramientas son parte del comportamiento del asistente: se
+      prueban igual que el código.
+    en: >-
+      Tool descriptions are part of the assistant's behavior: they get tested just like
+      code.
+  - es: >-
+      Los datos de origen nunca son como dice su documentación: campos con nombres
+      distintos según el endpoint, notas exportadas dos veces, hojas que cambian de nombre
+      de un año a otro.
+    en: >-
+      Source data is never what its documentation says: field names that change between
+      endpoints, grades exported twice, sheets renamed from one year to the next.
+  - es: >-
+      Hay indicadores que no conviene calcular con datos propios: la repitencia
+      calculada desde las notas salía más alta de lo real, así que se usa el dato
+      oficial.
+    en: >-
+      Some metrics should not be computed from your own data: the repetition rate
+      derived from grades came out too high, so the official figure is used instead.
+  - es: >-
+      En PostgreSQL, los CTE reutilizados y los `grouping sets` impedían filtrar por
+      liceo. Separar el total con `union all` y usar vistas materializadas resolvió el
+      rendimiento.
+    en: >-
+      In PostgreSQL, reused CTEs and `grouping sets` prevented filtering by school.
+      Splitting the total out with `union all` and using materialized views fixed
+      performance.
+  - es: >-
+      Las migraciones SQL quedan fuera del despliegue automático: se aplican a mano y el
+      pipeline avisa cuando hay alguna pendiente.
+    en: >-
+      SQL migrations stay out of the automatic deploy: they are applied by hand and the
+      pipeline warns when one is pending.

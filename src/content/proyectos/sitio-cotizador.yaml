@@ -1,0 +1,234 @@
+orden: 8
+destacado: false
+anonimizado: true
+ruta:
+  es: sitio-de-servicios-con-cotizador
+  en: services-site-with-quote-builder
+titulo:
+  es: Sitio de servicios con cotizador en línea
+  en: Services site with an online quote builder
+resumen:
+  es: >-
+    Sitio catálogo para empresas con fichas de casos y un formulario de cotización en dos
+    pasos. Cada solicitud se valida y se recalcula en el servidor, se guarda en DynamoDB y
+    dispara dos correos. Construido y desplegado en AWS Amplify en tres días.
+  en: >-
+    A catalog site for companies with case pages and a two-step quote form. Every
+    request is validated and recalculated on the server, stored in DynamoDB and triggers
+    two emails. Built and deployed on AWS Amplify in three days.
+origen: trabajo
+tipos: [web, backend, cloud]
+estado: produccion
+periodo:
+  inicio: "2026-12"
+rol:
+  es: Autor principal. Diseño, desarrollo y despliegue
+  en: Main author. Design, development and deployment
+equipo:
+  es: Principalmente yo. Un compañero aportó el contenido de uno de los casos
+  en: Mostly me. A teammate contributed the content for one of the case pages
+etiquetas: [Next.js, TypeScript, DynamoDB, AWS Amplify, Amazon SES, Vitest]
+stack:
+  - grupo: { es: Frontend, en: Frontend }
+    items: [Next.js 15, React 19, TypeScript, Tailwind CSS 4]
+  - grupo: { es: Backend, en: Backend }
+    items: [Next.js Route Handlers, AWS SDK v3, nodemailer]
+  - grupo: { es: Nube, en: Cloud }
+    items: [AWS Amplify Hosting, Amazon DynamoDB, Amazon SES, IAM]
+  - grupo: { es: Calidad, en: Quality }
+    items: [Vitest, ESLint, Docker Compose, DynamoDB Local]
+contexto:
+  es: >-
+    Un área que ofrece servicios tecnológicos a empresas tenía un documento comercial con
+    tarifas, pero no una vitrina pública. Construí el sitio: presenta las líneas de
+    servicio con casos reales y permite pedir una cotización.
+  en: >-
+    A unit that offers technology services to companies had a sales document with rates,
+    but no public showcase. I built the site: it presents the service lines with real
+    cases and lets visitors request a quote.
+problema:
+  es: >-
+    Una empresa interesada no tenía dónde entender qué se ofrece, ver casos y dejar una
+    solicitud trazable. Las solicitudes llegaban sin un canal ordenado ni un folio de
+    seguimiento.
+
+
+    Además, un formulario de cotización es un endpoint público. Sin protección se llena de
+    spam, y sin validación en el servidor cualquiera puede enviar los números que quiera.
+  en: >-
+    An interested company had nowhere to understand the offering, see cases and leave a
+    traceable request. Requests arrived with no orderly channel and no tracking number.
+
+
+    A quote form is also a public endpoint. Without protection it fills up with spam, and
+    without server-side validation anyone can submit whatever numbers they like.
+solucion:
+  - es: >-
+      Un sitio **Next.js 15** con el contenido en módulos TypeScript tipados que las
+      páginas renderizan como Server Components: inicio, fichas de caso
+      prerrenderizadas, cotización y privacidad.
+    en: >-
+      A **Next.js 15** site with its content in typed TypeScript modules that pages render
+      as Server Components: home, pre-rendered case pages, quote form and privacy notice.
+  - es: >-
+      Un formulario de cotización en dos pasos, con la misma validación en el navegador y
+      en el servidor.
+    en: >-
+      A two-step quote form, with the same validation in the browser and on the server.
+  - es: >-
+      Un endpoint público con validación en el servidor, varias capas de protección
+      contra spam y abuso, y un tope de tamaño para el cuerpo de la solicitud, que se
+      lee por streaming.
+    en: >-
+      A public endpoint with server-side validation, several layers of protection
+      against spam and abuse, and a size cap on the request body, which is read as a
+      stream.
+  - es: >-
+      Persistencia en **DynamoDB** bajo demanda: clave por folio, índice global por fecha y
+      escritura condicional para que el folio sea único.
+    en: >-
+      Persistence in on-demand **DynamoDB**: keyed by reference number, a global index by
+      date and a conditional write so the reference number stays unique.
+  - es: >-
+      Dos correos por solicitud con Amazon SES: un aviso al equipo con todo el detalle y
+      un acuse de recibo con el folio.
+    en: >-
+      Two emails per request through Amazon SES: a notification to the team with the full
+      detail and an acknowledgment carrying the reference number.
+  - es: >-
+      Un estimador de presupuesto como módulo puro, compartido por el navegador y el
+      servidor, con conversión de UF a pesos tolerante a fallas: dos fuentes en cadena,
+      caché y un valor de respaldo marcado como tal.
+    en: >-
+      A quote estimator as a pure module shared by browser and server, with a
+      fault-tolerant conversion from UF (Chile's inflation-indexed unit) to pesos: two
+      chained sources, caching and a fallback value flagged as such.
+  - es: >-
+      Una landing animada sin librerías de animación, que respeta
+      `prefers-reduced-motion`.
+    en: >-
+      An animated landing page with no animation libraries, which honors
+      `prefers-reduced-motion`.
+  - es: >-
+      El despliegue en **AWS Amplify**, con política de caché y encabezados de seguridad
+      por ruta.
+    en: >-
+      The deployment on **AWS Amplify**, with per-route cache policy and security headers.
+decisiones:
+  - titulo:
+      es: El servidor no confía en el navegador
+      en: The server does not trust the browser
+    texto:
+      es: >-
+        La estimación se recalcula en el servidor con el mismo módulo puro. Primero se
+        guarda la solicitud y después se envían los correos: si un correo falla, la
+        solicitud igual queda registrada, con sus banderas de envío.
+      en: >-
+        The estimate is recalculated on the server with the same pure module. The request
+        is stored first and emails go out afterward: if an email fails, the request is
+        still on record, with its delivery flags.
+  - titulo:
+      es: Diseñar DynamoDB por patrón de acceso
+      en: Designing DynamoDB by access pattern
+    texto:
+      es: >-
+        La persistencia partió en PostgreSQL con Prisma y la migré a DynamoDB. El cambio
+        obliga a pensar distinto: clave por folio, un índice por fecha para listar y una
+        escritura condicional en vez de un índice único.
+      en: >-
+        Persistence started on PostgreSQL with Prisma and I migrated it to DynamoDB. The
+        move forces a different way of thinking: key by reference number, an index by date
+        for listing and a conditional write instead of a unique index.
+  - titulo:
+      es: Privacidad desde el diseño
+      en: Privacy by design
+    texto:
+      es: >-
+        La IP se guarda solo como HMAC-SHA-256 con una sal secreta, se registra la versión
+        del consentimiento aceptado y los registros de error no incluyen datos personales.
+      en: >-
+        The IP address is only stored as an HMAC-SHA-256 with a secret salt, the accepted
+        consent version is recorded and error logs contain no personal data.
+  - titulo:
+      es: DynamoDB sin llaves de acceso
+      en: DynamoDB with no access keys
+    texto:
+      es: >-
+        El acceso a DynamoDB usa el rol de cómputo de la aplicación. Amplify no acepta
+        variables con prefijo `AWS_` ni entrega las variables por sí solo al runtime
+        SSR, así que el build las filtra y las escribe en `.env.production`.
+      en: >-
+        DynamoDB access uses the app's compute role. Amplify rejects variables prefixed
+        with `AWS_` and does not hand variables to the SSR runtime on its own, so the
+        build filters them and writes them to `.env.production`.
+arquitectura:
+  columnas:
+    - titulo: { es: Cliente, en: Client }
+      nodos:
+        - id: navegador
+          nombre: { es: Navegador, en: Browser }
+          detalle: { es: empresas, en: companies }
+          tipo: cliente
+    - titulo: { es: Hosting, en: Hosting }
+      nodos:
+        - id: amplify
+          nombre: { es: Amplify Hosting, en: Amplify Hosting }
+          detalle: Next.js SSR · API
+          tipo: computo
+    - titulo: { es: Servicios, en: Services }
+      nodos:
+        - id: dynamo
+          nombre: { es: DynamoDB, en: DynamoDB }
+          detalle: { es: bajo demanda · GSI, en: on-demand · GSI }
+          tipo: datos
+        - id: ses
+          nombre: { es: Amazon SES, en: Amazon SES }
+          detalle: { es: aviso · acuse, en: notice · receipt }
+          tipo: servicio
+        - id: uf
+          nombre: { es: Fuentes de UF, en: UF rate sources }
+          detalle: { es: 2 en cadena · caché, en: 2 chained · cached }
+          tipo: externo
+  enlaces:
+    - { de: navegador, a: amplify }
+    - de: amplify
+      a: dynamo
+      etiqueta: { es: rol IAM, en: IAM role }
+    - { de: amplify, a: ses }
+    - { de: amplify, a: uf, punteado: true }
+resultados:
+  - es: >-
+      Sitio completo construido y desplegado en tres días, en producción sobre un dominio
+      provisional.
+    en: >-
+      A complete site built and deployed in three days, in production on a provisional
+      domain.
+  - es: >-
+      20 pruebas unitarias: 13 del estimador y 7 del endpoint de solicitudes.
+    en: >-
+      20 unit tests: 13 for the estimator and 7 for the request endpoint.
+  - es: >-
+      12 pull requests integrados en tres días (dos de un compañero), con el flujo de
+      `develop` a `main` desde el primer día.
+    en: >-
+      12 pull requests merged in three days (two from a teammate), with a `develop` to
+      `main` flow from day one.
+aprendizajes:
+  - es: >-
+      Tailwind 4 y las capas de cascada: una clase propia fuera de `@layer components`
+      anulaba utilidades y descuadraba el diseño.
+    en: >-
+      Tailwind 4 and cascade layers: a custom class outside `@layer components` was
+      overriding utilities and breaking the layout.
+  - es: >-
+      Un catálogo sin sesiones no necesita `no-store` global: se cachea fuerte lo estático
+      y nunca las rutas `/api`.
+    en: >-
+      A catalog with no sessions does not need a global `no-store`: static assets get
+      long-lived caching and `/api` routes are never cached.
+  - es: >-
+      Lo pesado se carga a pedido: un modelo 3D de 92 MB no se descarga hasta que la
+      persona lo solicita, detrás de una portada liviana.
+    en: >-
+      Heavy assets load on demand: a 92 MB 3D model is not downloaded until the visitor
+      asks for it, behind a lightweight cover.

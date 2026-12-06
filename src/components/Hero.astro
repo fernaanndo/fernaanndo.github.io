@@ -1,0 +1,137 @@
+---
+import Icono from '@/components/Icono.astro';
+import { perfil } from '@/data/perfil';
+import { secciones, sitio } from '@/data/sitio';
+import type { Lang } from '@/i18n/ui';
+import { rutas, useT } from '@/i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+const [nombre, apellido] = sitio.nombre.split(' ');
+const cv = sitio.cv[lang];
+---
+
+<section class="relative isolate overflow-hidden border-b border-line">
+  <div class="bg-dots absolute inset-0 -z-10" aria-hidden="true"></div>
+  <div class="bg-glow absolute inset-0 -z-10" aria-hidden="true"></div>
+
+  <div class="wrap grid gap-x-10 gap-y-12 pt-14 pb-16 md:pt-20 md:pb-24 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-end">
+    <div class="min-w-0">
+      <p class="label reveal flex flex-wrap items-center gap-x-3 gap-y-1" style="--i: 0">
+        <span class="flex items-center gap-2 text-soft">
+          <span class="led led-live" aria-hidden="true"></span>
+          {sitio.ubicacion[lang]}
+        </span>
+        <span aria-hidden="true">/</span>
+        <span>{sitio.rol[lang]}</span>
+      </p>
+
+      {/* Con esta fuente, la tilde de una mayúscula sube hasta 0,88 em: un interlineado menor
+          la hace chocar con la línea de arriba (la Á de «Catalán»). El mínimo del tamaño es
+          min(12vw, 3.1rem) para que «FERNANDO» quepa también en pantallas de 320 px. */}
+      <h1
+        class="reveal mt-6 text-[clamp(min(12vw,3.1rem),11.5vw,8.75rem)] leading-[0.95] font-extrabold tracking-[-0.045em] uppercase"
+        style="--i: 1"
+      >
+        <span class="block">{nombre}</span>
+        <span class="block">
+          {apellido}<span class="text-accent" aria-hidden="true">.</span>
+        </span>
+      </h1>
+
+      <p
+        class="reveal mt-8 max-w-[46ch] text-[clamp(1.1rem,1.9vw,1.4rem)] leading-snug text-ink"
+        style="--i: 2"
+        set:html={perfil.titular[lang]}
+      />
+
+      <p class="reveal mt-5 max-w-[60ch] text-soft" style="--i: 3">{perfil.bajada[lang]}</p>
+
+      <div class="reveal mt-9 flex flex-wrap gap-3" style="--i: 4">
+        <a href={rutas.proyectos[lang]} class="btn btn-primary">
+          {t('hero.cta.proyectos')}
+          <Icono nombre="flecha" tam={16} class="arrow" />
+        </a>
+        <a href={`#${secciones.contacto[lang]}`} class="btn">{t('hero.cta.contacto')}</a>
+        {
+          cv && (
+            <a href={cv} class="btn" download>
+              <Icono nombre="descargar" tam={16} />
+              {t('hero.cta.cv')}
+            </a>
+          )
+        }
+        <a href={sitio.github} class="btn" rel="me noopener" aria-label="GitHub">
+          <Icono nombre="github" tam={16} />
+          <span class="hidden xs:inline">GitHub</span>
+        </a>
+        {
+          sitio.linkedin && (
+            <a href={sitio.linkedin} class="btn" rel="me noopener" aria-label="LinkedIn">
+              <Icono nombre="linkedin" tam={16} />
+              <span class="hidden xs:inline">LinkedIn</span>
+            </a>
+          )
+        }
+      </div>
+    </div>
+
+    <aside class="frame ticks reveal" style="--i: 5" aria-label={t('hero.perfil')}>
+      <span class="frame-title">{t('hero.perfil')}</span>
+      <dl class="yaml mono flex flex-col gap-2.5 p-5 pt-6 leading-snug">
+        {
+          perfil.ficha.map((linea, i) => (
+            <div class="grid grid-cols-[1.4rem_1fr] gap-x-2">
+              <span class="text-faint select-none" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <div>
+                <dt class="inline text-faint">{linea.clave[lang]}:</dt>{' '}
+                <dd class="inline text-ink">
+                  {Array.isArray(linea.valor[lang])
+                    ? (linea.valor[lang] as string[]).map((v, j, arr) => (
+                        <>
+                          <span class="text-accent">{v}</span>
+                          {j < arr.length - 1 && <span class="text-faint">, </span>}
+                        </>
+                      ))
+                    : linea.valor[lang]}
+                </dd>
+              </div>
+            </div>
+          ))
+        }
+      </dl>
+    </aside>
+  </div>
+
+  <div class="border-t border-line">
+    <ul
+      class="wrap grid grid-cols-2 md:grid-cols-[repeat(var(--n),minmax(0,1fr))]"
+      style={`--n: ${perfil.cifras.length}`}
+    >
+      {
+        perfil.cifras.map((cifra, i) => (
+          <li
+            class:list={[
+              'flex flex-col gap-1.5 py-6 pr-4 md:py-7',
+              i % 2 === 1 && 'border-l border-line pl-5 md:pl-6',
+              i % 2 === 0 && i > 0 && 'md:border-l md:border-line md:pl-6',
+              i >= 2 && 'border-t border-line md:border-t-0',
+              i === perfil.cifras.length - 1 && i % 2 === 0 && 'col-span-2 md:col-span-1',
+            ]}
+          >
+            <span class="stretch-display text-[clamp(1.75rem,3.4vw,2.6rem)] leading-none font-extrabold tracking-tight">
+              {cifra.valor}
+            </span>
+            <span class="label">{cifra.etiqueta[lang]}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

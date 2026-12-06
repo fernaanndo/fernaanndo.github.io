@@ -1,0 +1,300 @@
+orden: 3
+destacado: true
+anonimizado: true
+ruta:
+  es: migracion-serverless-editor-de-graficas
+  en: serverless-migration-graphics-editor
+titulo:
+  es: Migración serverless de un editor de gráficas
+  en: Serverless migration of a graphics editor
+resumen:
+  es: >-
+    Recibí una aplicación web alojada en otra plataforma y en tres días la dejé en
+    producción sobre AWS: CloudFront, S3, una Lambda en TypeScript y DynamoDB, sin cambiar
+    lo que ven sus usuarios.
+  en: >-
+    I was handed a web app hosted on another platform and had it running in production
+    on AWS within three days: CloudFront, S3, a TypeScript Lambda and DynamoDB, without
+    changing what its users see.
+origen: trabajo
+tipos: [web, backend, cloud]
+estado: produccion
+periodo:
+  inicio: "2026-10"
+  fin: "2026-11"
+rol:
+  es: Responsable del proyecto y de AWS. Arquitectura, backend e infraestructura
+  en: Project and AWS owner. Architecture, backend and infrastructure
+equipo:
+  es: Dos personas. Un compañero portó el frontend a React siguiendo el plan de migración que escribí
+  en: Two people. A teammate ported the frontend to React following the migration plan I wrote
+etiquetas: [TypeScript, AWS Lambda, DynamoDB, CloudFront, Amazon S3]
+stack:
+  - grupo: { es: Backend, en: Backend }
+    items: [TypeScript, Node.js 22, AWS Lambda, zod, esbuild, AWS SDK v3]
+  - grupo: { es: Datos, en: Data }
+    items: [Amazon DynamoDB, Amazon S3]
+  - grupo: { es: Borde y red, en: Edge and network }
+    items: [Amazon CloudFront, Origin Access Control, ACM, Route 53]
+  - grupo: { es: Seguridad y operación, en: Security and operations }
+    items: [IAM, Parameter Store, CloudWatch, SNS, Google Identity]
+  - grupo: { es: Frontend, en: Frontend }
+    items: [React 19, Vite, Canvas API]
+  - grupo: { es: Calidad, en: Quality }
+    items: [Vitest, Playwright, ESLint, GitHub Actions]
+contexto:
+  es: >-
+    Es una aplicación donde los profesores de una red de liceos arman gráficas para redes
+    sociales con plantillas de la marca y las envían a revisión. El equipo de
+    comunicaciones las corrige, las devuelve con una nota o las aprueba para descargarlas.
+
+
+    La interfaz original y su motor de dibujo en canvas venían hechos. Mi trabajo fue
+    llevar la aplicación a infraestructura propia, reescribir el backend y dejarla en un
+    estado que se pueda mantener.
+  en: >-
+    It is an app where teachers from a school network build social media graphics from
+    brand templates and submit them for review. The communications team edits them, sends
+    them back with a note or approves them for download.
+
+
+    The original interface and its canvas drawing engine already existed. My job was to
+    move the app to our own infrastructure, rewrite the backend and leave it in a
+    maintainable state.
+problema:
+  es: >-
+    La aplicación llegó funcionando en otra plataforma, con Redis y almacenamiento de
+    archivos administrados. El frontend era un solo archivo HTML de unas 1.800 líneas,
+    no había pruebas ni validación tipada y la limpieza de datos dependía de un cron
+    diario.
+
+
+    Había que alojarla en AWS con un costo acotado, sin exponer fotos donde pueden
+    aparecer estudiantes y sin cambiar lo que ven los profesores.
+  en: >-
+    The app arrived running on another platform, with managed Redis and file storage.
+    The frontend was a single HTML file of about 1,800 lines, there were no tests or
+    typed validation, and data cleanup depended on a daily cron job.
+
+
+    It had to be hosted on AWS at a limited cost, without exposing photos that may show
+    students, and without changing what teachers see.
+solucion:
+  - es: >-
+      Una arquitectura serverless en AWS: **CloudFront** con dominio propio sirve el sitio
+      estático desde un bucket S3 privado y envía `/api/*` a una **Lambda**, sin caché.
+    en: >-
+      A serverless architecture on AWS: **CloudFront** with a custom domain serves the
+      static site from a private S3 bucket and routes `/api/*` to a **Lambda**, uncached.
+  - es: >-
+      El backend reescrito como una sola Lambda en **TypeScript** con un router de 7 rutas
+      y validación de entrada con esquemas zod compartidos entre la API y el frontend.
+    en: >-
+      The backend rewritten as a single **TypeScript** Lambda with a 7-route router and
+      input validation through zod schemas shared by the API and the frontend.
+  - es: >-
+      Inicio de sesión con Google y sesión propia en una cookie firmada con HMAC-SHA256,
+      con prefijo `__Host-` y comparación en tiempo constante. Los permisos se recalculan
+      en cada petición.
+    en: >-
+      Google sign-in and a custom session in a cookie signed with HMAC-SHA256, using the
+      `__Host-` prefix and constant-time comparison. Permissions are recomputed on every
+      request.
+  - es: >-
+      El modelo de datos en **DynamoDB**: tabla única, concurrencia optimista con
+      expresiones condicionales, TTL para el borrado automático y cuotas diarias atómicas
+      por usuario.
+    en: >-
+      The data model in **DynamoDB**: single table, optimistic concurrency with
+      conditional expressions, TTL for automatic deletion and atomic daily quotas per
+      user.
+  - es: >-
+      Fotos que suben directo del navegador a S3 con un POST prefirmado (máximo 4 MB, solo
+      JPEG) y se leen con URL firmadas que duran 5 minutos.
+    en: >-
+      Photos uploaded straight from the browser to S3 with a presigned POST (4 MB max,
+      JPEG only) and read through signed URLs that last 5 minutes.
+  - es: >-
+      Un servidor local que monta el mismo handler con almacenes en memoria, para
+      desarrollar sin tocar AWS ni datos reales.
+    en: >-
+      A local server that mounts the same handler with in-memory stores, so development
+      never touches AWS or real data.
+  - es: >-
+      El plan de migración del frontend a React en 9 etapas y la guía de contribución.
+      El compañero que lo ejecutó integró cada etapa a `develop` con sus propios pull
+      requests, y yo integré `develop` a `main`.
+    en: >-
+      The 9-stage plan to migrate the frontend to React, plus the contribution guide.
+      The teammate who carried it out merged each stage into `develop` through their own
+      pull requests, and I merged `develop` into `main`.
+decisiones:
+  - titulo:
+      es: La Lambda no es pública
+      en: The Lambda is not public
+    texto:
+      es: >-
+        La Function URL exige firma de IAM y solo CloudFront puede invocarla, mediante
+        Origin Access Control. Las escrituras además exigen el origen de la aplicación, y
+        la concurrencia reservada pone un tope al gasto si hay abuso o un error.
+      en: >-
+        The Function URL requires IAM signing and only CloudFront can invoke it, through
+        Origin Access Control. Writes also require the app's own origin, and reserved
+        concurrency caps spending in case of abuse or a bug.
+  - titulo:
+      es: Borrado por configuración, no por cron
+      en: Deletion by configuration, not by cron
+    texto:
+      es: >-
+        El TTL de DynamoDB elimina las solicitudes al año, y las reglas de ciclo de vida
+        de S3 borran las fotos según su etiqueta: un día si quedaron pendientes, 120 si se
+        usaron. Reemplazan el cron de limpieza de la versión anterior: menos código que
+        mantener.
+      en: >-
+        DynamoDB TTL deletes requests after a year, and S3 lifecycle rules delete photos
+        based on their tag: one day if left pending, 120 if used. They replace the
+        previous version's cleanup cron: less code to maintain.
+  - titulo:
+      es: Probar el artefacto que se despliega
+      en: Testing the artifact that ships
+    texto:
+      es: >-
+        Empaquetar para Lambda como módulo ES con dependencias CommonJS falla de formas que
+        las pruebas unitarias no ven. En CI se carga el bundle tal como lo hace Lambda, y
+        se verifica que el inicio de sesión de prueba no llegue al zip.
+      en: >-
+        Bundling for Lambda as an ES module with CommonJS dependencies fails in ways unit
+        tests cannot see. CI loads the bundle the same way Lambda does, and checks that
+        the test-only sign-in never makes it into the zip.
+  - titulo:
+      es: Migrar sin cambiar lo que ve el usuario, y demostrarlo
+      en: Migrating without changing what users see, and proving it
+    texto:
+      es: >-
+        El plan exigía que la página nueva en React fuera idéntica a la anterior. En CI
+        se comparan píxel a píxel 30 gráficas y 29 pantallas contra referencias generadas
+        desde la página original, con tolerancia cero.
+      en: >-
+        The plan required the new React page to be identical to the old one. CI compares
+        30 graphics and 29 screens pixel by pixel against references generated from the
+        original page, with zero tolerance.
+  - titulo:
+      es: Contar los errores en los logs
+      en: Counting errors in the logs
+    texto:
+      es: >-
+        La métrica de errores de Lambda no ve los errores que la API captura y responde
+        como 500. La alarma se basa en un filtro de métricas sobre los logs y avisa por
+        SNS.
+      en: >-
+        Lambda's error metric does not see errors the API catches and returns as 500s. The
+        alarm is built on a metric filter over the logs and notifies through SNS.
+arquitectura:
+  nota:
+    es: >-
+      Todo es pago por uso. La infraestructura está documentada recurso por recurso y el
+      rol de la Lambda solo alcanza su tabla, el prefijo de fotos y su parámetro.
+    en: >-
+      Everything is pay-per-use. The infrastructure is documented resource by resource and
+      the Lambda's role only reaches its table, the photo prefix and its parameter.
+  columnas:
+    - titulo: { es: Cliente, en: Client }
+      nodos:
+        - id: navegador
+          nombre: { es: Navegador, en: Browser }
+          detalle: { es: profesores · revisores, en: teachers · reviewers }
+          tipo: cliente
+        - id: google
+          nombre: { es: Google Identity, en: Google Identity }
+          detalle: { es: inicio de sesión, en: sign-in }
+          tipo: externo
+    - titulo: { es: Borde, en: Edge }
+      nodos:
+        - id: cloudfront
+          nombre: { es: CloudFront, en: CloudFront }
+          detalle: { es: dominio propio · ACM, en: custom domain · ACM }
+          tipo: borde
+    - titulo: { es: Orígenes, en: Origins }
+      nodos:
+        - id: sitio
+          nombre: { es: S3 · sitio estático, en: S3 · static site }
+          detalle: { es: bucket privado, en: private bucket }
+          tipo: datos
+        - id: lambda
+          nombre: { es: Lambda, en: Lambda }
+          detalle: TypeScript · arm64
+          tipo: computo
+    - titulo: { es: Datos y operación, en: Data and operations }
+      nodos:
+        - id: dynamo
+          nombre: { es: DynamoDB, en: DynamoDB }
+          detalle: { es: tabla única · TTL, en: single table · TTL }
+          tipo: datos
+        - id: fotos
+          nombre: { es: S3 · fotos, en: S3 · photos }
+          detalle: { es: ciclo de vida, en: lifecycle rules }
+          tipo: datos
+        - id: parametros
+          nombre: { es: Parameter Store, en: Parameter Store }
+          detalle: SecureString
+          tipo: servicio
+        - id: cloudwatch
+          nombre: { es: CloudWatch + SNS, en: CloudWatch + SNS }
+          detalle: { es: alarma sobre logs, en: log-based alarm }
+          tipo: servicio
+  enlaces:
+    - { de: navegador, a: google, punteado: true }
+    - { de: navegador, a: cloudfront }
+    - de: cloudfront
+      a: sitio
+      etiqueta: { es: OAC, en: OAC }
+    - de: cloudfront
+      a: lambda
+      etiqueta: { es: /api/* · IAM, en: /api/* · IAM }
+    - { de: lambda, a: dynamo }
+    - { de: lambda, a: fotos }
+    - { de: lambda, a: parametros }
+    - { de: lambda, a: cloudwatch, punteado: true }
+resultados:
+  - es: >-
+      En producción sobre AWS en tres días. El frontend en React se publicó una semana
+      después.
+    en: >-
+      In production on AWS within three days. The React frontend went live a week later.
+  - es: >-
+      65 casos de prueba en la API, más la prueba del bundle real, corriendo en CI junto
+      con typecheck, lint y build.
+    en: >-
+      65 API test cases, plus the real-bundle test, running in CI alongside typecheck,
+      lint and build.
+  - es: >-
+      Errores heredados corregidos durante la adaptación: solicitudes con fecha pasada
+      que vencían antes de tiempo y una pantalla de error de envío sin reintento.
+    en: >-
+      Inherited bugs fixed along the way: requests with a past date that expired too early
+      and a submit error screen with no retry.
+aprendizajes:
+  - es: >-
+      Una Function URL detrás de CloudFront con OAC exige que cada POST lleve el SHA-256
+      del cuerpo en un encabezado. Sin eso, CloudFront no puede firmar la petición.
+    en: >-
+      A Function URL behind CloudFront with OAC requires every POST to carry the SHA-256
+      of its body in a header. Without it, CloudFront cannot sign the request.
+  - es: >-
+      Un TTL calculado desde una fecha de publicación pasada borraría la solicitud en
+      horas. El vencimiento se cuenta desde la fecha mayor entre publicación y creación.
+    en: >-
+      A TTL computed from a past publication date would delete the request within hours.
+      Expiry is counted from the later of the publication and creation dates.
+  - es: >-
+      Los atajos de desarrollo deben vivir fuera del artefacto que se despliega, y eso se
+      comprueba de forma automática.
+    en: >-
+      Development shortcuts must live outside the deployed artifact, and that has to be
+      checked automatically.
+  - es: >-
+      Algunos navegadores bloquean las cookies de terceros que necesita el selector de
+      Google Drive. Conviene avisarlo en la interfaz en vez de fallar en silencio.
+    en: >-
+      Some browsers block the third-party cookies the Google Drive picker needs. It is
+      better to say so in the interface than to fail silently.

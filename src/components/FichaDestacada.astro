@@ -1,0 +1,69 @@
+---
+/** Proyecto destacado de la portada: marco con el nombre incrustado en el borde. */
+import Icono from '@/components/Icono.astro';
+import type { Lang } from '@/i18n/ui';
+import { anioDe, rutaProyecto, useT } from '@/i18n/utils';
+import { colorEstado, type Proyecto } from '@/lib/proyectos';
+
+interface Props {
+  proyecto: Proyecto;
+  numero: number;
+  lang: Lang;
+}
+
+const { proyecto, numero, lang } = Astro.props;
+const t = useT(lang);
+const d = proyecto.data;
+const indice = String(numero).padStart(2, '0');
+const tipos = d.tipos.map((tipo) => t(`tipo.${tipo}`)).join(' · ');
+const anios =
+  d.periodo.fin && anioDe(d.periodo.fin) !== anioDe(d.periodo.inicio)
+    ? `${anioDe(d.periodo.inicio)}–${anioDe(d.periodo.fin)}`
+    : d.periodo.fin
+      ? anioDe(d.periodo.inicio)
+      : `${anioDe(d.periodo.inicio)}–`;
+---
+
+<article class="ficha frame group h-full transition-colors duration-200 hover:border-accent">
+  <span class="frame-title transition-colors duration-200 group-hover:text-accent">
+    {indice} / {d.ruta[lang]}
+  </span>
+  <a
+    href={rutaProyecto(d.ruta, lang)}
+    class="flex h-full flex-col gap-5 p-5 pt-7 outline-offset-4 md:p-7 md:pt-9"
+  >
+    <div class="flex items-start justify-between gap-4">
+      <p class="label">
+        <span class="text-soft">{t(`origen.${d.origen}`)}</span>
+        <span aria-hidden="true"> / </span>
+        {tipos}
+      </p>
+      <Icono
+        nombre="flecha-diagonal"
+        tam={20}
+        class="shrink-0 text-faint transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+      />
+    </div>
+
+    <h3
+      class="text-[clamp(1.35rem,2.4vw,1.9rem)] leading-[1.08]"
+      style={`view-transition-name: titulo-${proyecto.id}`}
+    >
+      {d.titulo[lang]}
+    </h3>
+
+    <p class="text-[0.975rem] leading-relaxed text-soft">{d.resumen[lang]}</p>
+
+    <ul class="mt-auto flex flex-wrap gap-1.5 pt-2" aria-label={t('ficha.stack')}>
+      {d.etiquetas.map((etiqueta) => <li class="chip">{etiqueta}</li>)}
+    </ul>
+
+    <div class="flex items-center justify-between gap-3 border-t border-line pt-4">
+      <span class="label flex items-center gap-2 text-soft">
+        <span class="led" style={`--led: ${colorEstado(d.estado)}`} aria-hidden="true"></span>
+        {t(`estado.${d.estado}`)}
+      </span>
+      <span class="label">{anios}</span>
+    </div>
+  </a>
+</article>

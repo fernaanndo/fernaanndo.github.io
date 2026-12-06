@@ -1,0 +1,339 @@
+orden: 7
+destacado: false
+anonimizado: true
+ruta:
+  es: practica-de-entrevistas-con-ia
+  en: ai-interview-practice
+titulo:
+  es: Práctica de entrevistas laborales con IA
+  en: AI job interview practice platform
+resumen:
+  es: >-
+    Reconstruí desde cero, como monorepo TypeScript serverless en AWS, un prototipo en el
+    que estudiantes practican entrevistas laborales y reciben retroalimentación generada
+    con IA: Bedrock, Lambda, SQS, Aurora Serverless y CDK.
+  en: >-
+    I rebuilt from scratch, as a serverless TypeScript monorepo on AWS, a prototype where
+    students practice job interviews and get AI-generated feedback: Bedrock, Lambda, SQS,
+    Aurora Serverless and CDK.
+origen: trabajo
+tipos: [web, backend, ia, cloud]
+estado: qa
+periodo:
+  inicio: "2026-09"
+  fin: "2026-09"
+rol:
+  es: Único desarrollador. Arquitectura, frontend, API, infraestructura y CI
+  en: Sole developer. Architecture, frontend, API, infrastructure and CI
+equipo:
+  es: Solo yo. El punto de partida fue un prototipo hecho por otra persona con un generador de aplicaciones
+  en: Just me. The starting point was a prototype someone else had made with an app generator
+etiquetas: [React, TypeScript, AWS Lambda, Amazon Bedrock, AWS CDK, Aurora Serverless]
+stack:
+  - grupo: { es: Frontend, en: Frontend }
+    items: [React 19, Vite, Tailwind CSS 4, React Router 7, TanStack Query]
+  - grupo: { es: API, en: API }
+    items: [Node.js 22, TypeScript, AWS Lambda, API Gateway, zod, Powertools for AWS Lambda]
+  - grupo: { es: IA y voz, en: AI and voice }
+    items: [Amazon Bedrock, Amazon Nova, Amazon Transcribe, Amazon Polly]
+  - grupo: { es: Datos y asincronía, en: Data and async }
+    items: [Aurora Serverless v2, RDS Data API, Drizzle ORM, Amazon SQS, EventBridge, Amazon S3]
+  - grupo: { es: Infraestructura, en: Infrastructure }
+    items: [AWS CDK, Amazon Cognito, CloudFront, CloudWatch, X-Ray, AWS Budgets]
+  - grupo: { es: Calidad, en: Quality }
+    items: [Vitest, Playwright, GitHub Actions, ESLint, commitlint]
+contexto:
+  es: >-
+    Es una plataforma para que estudiantes de liceos técnico-profesionales practiquen
+    entrevistas laborales: suben su CV, responden por escrito o hablando y reciben puntajes
+    y retroalimentación generados con IA.
+
+
+    Existía como prototipo, hecho por otra persona con un generador de aplicaciones sobre
+    Supabase y OpenAI. Lo recibí, lo estudié y lo reconstruí desde cero en AWS, conservando
+    sus funcionalidades y sus reglas de negocio.
+  en: >-
+    It is a platform where technical high school students practice job interviews: they
+    upload their CV, answer in writing or by voice and get AI-generated scores and
+    feedback.
+
+
+    It existed as a prototype, made by someone else with an app generator on top of
+    Supabase and OpenAI. I received it, studied it and rebuilt it from scratch on AWS,
+    keeping its features and business rules.
+problema:
+  es: >-
+    El prototipo demostraba la idea, pero no se podía operar: no tenía control de versiones
+    ni pruebas, la extracción de texto de los PDF no funcionaba y su manejo de archivos y
+    permisos no era apto para datos de estudiantes. Además, la organización lo quería en
+    AWS.
+
+
+    Había que conservar lo que hacía y cómo se veía, pero con infraestructura reproducible,
+    seguridad, pruebas y costo controlado.
+  en: >-
+    The prototype proved the idea but could not be operated: it had no version control or
+    tests, PDF text extraction did not work, and the way it handled files and permissions
+    was not fit for student data. The organization also wanted it on AWS.
+
+
+    The goal was to keep what it did and how it looked, but with reproducible
+    infrastructure, security, tests and controlled cost.
+solucion:
+  - es: >-
+      Un **monorepo pnpm** con cinco paquetes (web, API, esquemas compartidos, base de
+      datos e infraestructura) en TypeScript estricto. Los esquemas zod se comparten entre
+      el frontend, la API y la salida de la IA.
+    en: >-
+      A **pnpm monorepo** with five packages (web, API, shared schemas, database and
+      infrastructure) in strict TypeScript. The zod schemas are shared by the frontend,
+      the API and the AI output.
+  - es: >-
+      Una API serverless: API Gateway con 32 rutas y authorizer JWT, y **11 funciones
+      Lambda** en Node.js 22 sobre ARM64.
+    en: >-
+      A serverless API: API Gateway with 32 routes and a JWT authorizer, and **11 Lambda
+      functions** on Node.js 22 running ARM64.
+  - es: >-
+      Una capa de IA independiente del modelo sobre **Amazon Bedrock**: tool use con el
+      esquema derivado de zod, validación de la salida, reintentos con backoff y un
+      resultado determinista de respaldo. El modelo de cada tarea se cambia en Parameter
+      Store, sin redesplegar.
+    en: >-
+      A model-agnostic AI layer on **Amazon Bedrock**: tool use with the schema derived
+      from zod, output validation, retries with backoff and a deterministic fallback
+      result. Each task's model is changed in Parameter Store, with no redeploy.
+  - es: >-
+      El modo oral de punta a punta: la pregunta se lee con Amazon Polly, el estudiante
+      graba con el micrófono, el audio sube directo a S3 y se transcribe con Amazon
+      Transcribe.
+    en: >-
+      The voice mode end to end: the question is read aloud by Amazon Polly, the student
+      records with the microphone, the audio goes straight to S3 and is transcribed by
+      Amazon Transcribe.
+  - es: >-
+      Procesamiento asíncrono con colas SQS y sus DLQ, y EventBridge para el término de
+      las transcripciones.
+    en: >-
+      Asynchronous processing with SQS queues and their DLQs, and EventBridge for
+      transcription completion.
+  - es: >-
+      Inicio de sesión solo con Google mediante Cognito federado, con una regla pura que
+      decide el acceso por institución y se aplica tanto en el registro como en cada
+      petición.
+    en: >-
+      Google-only sign-in through federated Cognito, with a pure rule that decides access
+      per institution and is applied both at sign-up and on every request.
+  - es: >-
+      Toda la infraestructura en **AWS CDK**: 7 stacks para dos ambientes, con alarmas,
+      trazas, dashboard y presupuesto mensual desde el primer día.
+    en: >-
+      All the infrastructure in **AWS CDK**: 7 stacks for two environments, with alarms,
+      tracing, a dashboard and a monthly budget from day one.
+  - es: >-
+      Un servidor local que monta los mismos handlers con PostgreSQL en Docker y una IA
+      simulada, para desarrollar y probar sin AWS ni costo.
+    en: >-
+      A local server that mounts the same handlers with PostgreSQL in Docker and a fake
+      AI, to develop and test with no AWS and no cost.
+  - es: >-
+      73 casos de prueba con Vitest, 2 specs de extremo a extremo con Playwright y 8
+      decisiones de arquitectura documentadas como ADR, más un ADR pendiente sobre la
+      elección de modelos de producción.
+    en: >-
+      73 Vitest test cases, 2 end-to-end Playwright specs and 8 architecture decisions
+      documented as ADRs, plus a pending ADR on the production model choice.
+decisiones:
+  - titulo:
+      es: Aurora Serverless con Data API, sin NAT Gateway
+      en: Aurora Serverless with the Data API, no NAT Gateway
+    texto:
+      es: >-
+        Las Lambdas quedan fuera de la VPC y hablan con la base por RDS Data API. Eso
+        evita el costo fijo de un NAT Gateway a cambio de 10 a 20 ms por consulta y un
+        límite de 1 MB por respuesta. Fuera de producción, la base se pausa sola cuando
+        no se usa.
+      en: >-
+        The Lambdas stay outside the VPC and talk to the database through the RDS Data
+        API. It avoids the fixed cost of a NAT Gateway in exchange for 10 to 20 ms per
+        query and a 1 MB response limit. Outside production, the database pauses itself
+        when idle.
+  - titulo:
+      es: Todo lo lento va por colas
+      en: Everything slow goes through queues
+    texto:
+      es: >-
+        API Gateway corta a los 30 segundos. La API encola, responde 202 y los workers
+        hablan con Bedrock; el frontend consulta el estado solo mientras hay respuestas en
+        proceso.
+      en: >-
+        API Gateway cuts requests off at 30 seconds. The API enqueues and returns 202, the
+        workers talk to Bedrock, and the frontend polls only while answers are still being
+        processed.
+  - titulo:
+      es: Medir antes de optimizar
+      en: Measure before optimizing
+    texto:
+      es: >-
+        La lentitud entre preguntas venía de esperar un análisis que la pregunta siguiente
+        no necesitaba. Al dejarlo en segundo plano, la espera bajó de entre 5 y 7 segundos
+        (13 a 16 en modo oral) a cerca de 1.
+      en: >-
+        The lag between questions came from waiting for an analysis the next question
+        did not need. Moving it to the background cut the wait from 5–7 seconds (13–16
+        in voice mode) down to about 1.
+  - titulo:
+      es: Partir con el modelo más barato
+      en: Start with the cheapest model
+    texto:
+      es: >-
+        Cada invocación guarda modelo, tokens, latencia y costo estimado. Con eso se
+        pueden comparar modelos sobre los mismos casos antes de elegir el de producción.
+      en: >-
+        Every invocation records model, tokens, latency and estimated cost. That makes it
+        possible to compare models on the same cases before picking the production one.
+  - titulo:
+      es: Asumir que el modelo va a fallar
+      en: Assume the model will fail
+    texto:
+      es: >-
+        Los modelos pequeños a veces devuelven valores fuera del enum. Se envía el esquema
+        estricto como herramienta, la salida se valida con una variante tolerante y, si
+        falla tres veces, hay un resultado determinista de respaldo.
+      en: >-
+        Small models sometimes return values outside the enum. The strict schema is sent
+        as the tool, the output is validated with a lenient variant and, if it fails three
+        times, there is a deterministic fallback result.
+arquitectura:
+  nota:
+    es: >-
+      La entrevista avanza mientras el análisis de cada respuesta corre en segundo plano.
+      Las Lambdas no están en la VPC: llegan a la base por RDS Data API.
+    en: >-
+      The interview moves on while each answer's analysis runs in the background. The
+      Lambdas are not in the VPC: they reach the database through the RDS Data API.
+  columnas:
+    - titulo: { es: Cliente, en: Client }
+      nodos:
+        - id: navegador
+          nombre: { es: Navegador, en: Browser }
+          detalle: React SPA
+          tipo: cliente
+        - id: google
+          nombre: { es: Google, en: Google }
+          detalle: OAuth
+          tipo: externo
+    - titulo: { es: Borde, en: Edge }
+      nodos:
+        - id: cloudfront
+          nombre: { es: CloudFront + S3, en: CloudFront + S3 }
+          detalle: SPA · OAC
+          tipo: borde
+        - id: apigw
+          nombre: { es: API Gateway, en: API Gateway }
+          detalle: { es: 32 rutas · JWT, en: 32 routes · JWT }
+          tipo: borde
+        - id: cognito
+          nombre: { es: Cognito, en: Cognito }
+          detalle: { es: federado con Google, en: federated with Google }
+          tipo: servicio
+    - titulo: { es: Cómputo, en: Compute }
+      nodos:
+        - id: lambdas
+          nombre: { es: Lambdas HTTP, en: HTTP Lambdas }
+          detalle: Node.js 22 · arm64
+          tipo: computo
+        - id: sqs
+          nombre: { es: SQS + DLQ, en: SQS + DLQ }
+          detalle: { es: CV · análisis, en: CV · analysis }
+          tipo: servicio
+        - id: workers
+          nombre: { es: Workers, en: Workers }
+          detalle: SQS · EventBridge
+          tipo: computo
+    - titulo: { es: Datos e IA, en: Data and AI }
+      nodos:
+        - id: aurora
+          nombre: { es: Aurora Serverless v2, en: Aurora Serverless v2 }
+          detalle: PostgreSQL · Data API
+          tipo: datos
+        - id: s3
+          nombre: { es: Amazon S3, en: Amazon S3 }
+          detalle: { es: CV · audio, en: CVs · audio }
+          tipo: datos
+        - id: bedrock
+          nombre: { es: Amazon Bedrock, en: Amazon Bedrock }
+          detalle: Nova · tool use
+          tipo: servicio
+        - id: voz
+          nombre: { es: Transcribe · Polly, en: Transcribe · Polly }
+          detalle: { es: voz a texto · texto a voz, en: speech to text · TTS }
+          tipo: servicio
+  enlaces:
+    - { de: navegador, a: cloudfront }
+    - { de: navegador, a: apigw }
+    - { de: navegador, a: google, punteado: true }
+    - { de: apigw, a: cognito, punteado: true }
+    - { de: apigw, a: lambdas }
+    - de: lambdas
+      a: sqs
+      etiqueta: { es: "202", en: "202" }
+    - { de: sqs, a: workers }
+    - { de: lambdas, a: aurora }
+    - { de: lambdas, a: s3 }
+    - { de: lambdas, a: bedrock }
+    - { de: lambdas, a: voz }
+    - { de: workers, a: aurora }
+    - { de: workers, a: bedrock }
+resultados:
+  - es: >-
+      Desplegado completo en la cuenta de QA de AWS. Producción todavía no está
+      desplegada.
+    en: >-
+      Fully deployed to the QA AWS account. Production has not been deployed yet.
+  - es: >-
+      De recibir el prototipo a tenerlo reconstruido y desplegado con inicio de sesión de
+      Google pasó una semana.
+    en: >-
+      It took one week to go from receiving the prototype to having it rebuilt and
+      deployed with Google sign-in.
+  - es: >-
+      La espera entre preguntas bajó a cerca de 1 segundo al dejar el análisis en segundo
+      plano.
+    en: >-
+      The wait between questions dropped to about 1 second once the analysis moved to the
+      background.
+  - es: >-
+      Integración continua en GitHub Actions: lint, tipos, pruebas con PostgreSQL, build y
+      `cdk synth`. El despliegue continuo por OIDC está escrito, pero todavía no opera: se
+      despliega con un script en dos fases.
+    en: >-
+      Continuous integration on GitHub Actions: lint, types, tests against PostgreSQL,
+      build and `cdk synth`. Continuous deployment through OIDC is written but not working
+      yet: deploys run from a two-phase script.
+aprendizajes:
+  - es: >-
+      RDS Data API envía los parámetros como texto: los enums de PostgreSQL fallan, así
+      que el esquema usa `text` con `CHECK`, y las fechas van como ISO con cast explícito.
+    en: >-
+      The RDS Data API sends parameters as text: PostgreSQL enums fail, so the schema uses
+      `text` with `CHECK`, and dates travel as ISO strings with an explicit cast.
+  - es: >-
+      Aurora Serverless con pausa automática responde con un error de reanudación en la
+      primera consulta. Hay que reintentar en el cliente, con reintentos acotados donde
+      existe un límite de tiempo.
+    en: >-
+      Aurora Serverless with auto-pause answers the first query with a resuming error. The
+      client has to retry, with bounded retries wherever there is a time limit.
+  - es: >-
+      Cognito no permite cambiar en caliente los atributos estándar de un User Pool: hubo
+      que reemplazarlo.
+    en: >-
+      Cognito does not allow changing a User Pool's standard attributes in place: it had
+      to be replaced.
+  - es: >-
+      Las pruebas de extremo a extremo no pueden pasar por el inicio de sesión de
+      Google: necesitan sus propias sesiones de prueba.
+    en: >-
+      End-to-end tests cannot go through Google sign-in: they need their own test
+      sessions.

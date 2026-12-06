@@ -1,0 +1,304 @@
+orden: 6
+destacado: true
+anonimizado: false
+ruta:
+  es: tienda-en-linea-full-stack
+  en: full-stack-online-store
+titulo:
+  es: "Pastelería Mil Sabores: tienda en línea full stack"
+  en: "Pastelería Mil Sabores: a full stack online store"
+resumen:
+  es: >-
+    Tienda en línea con carrito, compra con boleta y panel de administración por roles.
+    Partió en HTML y JavaScript, la migramos a React con TypeScript y la integramos con
+    una API en Spring Boot con JWT y MySQL. La desplegué en Azure con GitHub Actions.
+  en: >-
+    An online store with a cart, checkout with a receipt and a role-based admin panel. It
+    started in plain HTML and JavaScript, we migrated it to React with TypeScript and
+    wired it to a Spring Boot API with JWT and MySQL. I deployed it to Azure with GitHub
+    Actions.
+origen: duoc
+tipos: [web, backend, cloud]
+estado: entregado
+periodo:
+  inicio: "2026-09"
+  fin: "2026-12"
+rol:
+  es: Dueño de los repositorios. Frontend, seguridad, compra, pruebas y despliegue
+  en: Repository owner. Frontend, security, checkout, tests and deployment
+equipo:
+  es: >-
+    Dos personas en las etapas finales y tres en la primera. Mi compañero migró las
+    páginas de la tienda y armó la base del backend, el catálogo y Swagger
+  en: >-
+    Two people in the final stages and three in the first. My teammate migrated the store
+    pages and set up the backend skeleton, the catalog and Swagger
+etiquetas: [React, TypeScript, Spring Boot, MySQL, JWT, Azure]
+stack:
+  - grupo: { es: Frontend, en: Frontend }
+    items: [React 19, TypeScript, Vite, React Router, Context API, Bootstrap 5]
+  - grupo: { es: Backend, en: Backend }
+    items: [Java 21, Spring Boot 4, Spring Security, Spring Data JPA, JWT, OpenAPI]
+  - grupo: { es: Datos, en: Data }
+    items: [MySQL 8, H2, Docker Compose]
+  - grupo: { es: Nube y CI/CD, en: Cloud and CI/CD }
+    items:
+      - Azure Static Web Apps
+      - Azure App Service
+      - Azure Database for MySQL
+      - GitHub Actions
+      - OIDC
+  - grupo: { es: Pruebas, en: Testing }
+    items: [Vitest, Testing Library, JUnit 5, Mockito, MockMvc]
+contexto:
+  es: >-
+    Proyecto del semestre en la asignatura Desarrollo Fullstack II de Duoc UC. El caso:
+    una pastelería necesita vender en línea y administrar su catálogo, sus usuarios y
+    sus órdenes.
+
+
+    Se entregó en tres etapas, cada una construida sobre la anterior: un sitio en HTML,
+    CSS y JavaScript, la migración a React y, al final, el backend con su integración.
+    Los productos y los usuarios son ficticios.
+  en: >-
+    The semester project for the Full Stack Development II course at Duoc UC. The brief:
+    a bakery needs to sell online and manage its catalog, users and orders.
+
+
+    It was delivered in three stages, each built on the previous one: a site in HTML, CSS
+    and JavaScript, the migration to React and, finally, the backend and its integration.
+    Products and users are fictional.
+problema:
+  es: >-
+    La asignatura pedía una tienda con carrito y compra real, un panel de administración
+    con roles, persistencia en base de datos, una API REST documentada y pruebas.
+
+
+    Lo difícil era cambiar de base entre etapas sin rehacer las pantallas cada vez: pasar
+    de páginas sueltas con `localStorage` a una SPA tipada y, después, de datos simulados
+    a una API real.
+  en: >-
+    The course asked for a store with a cart and a real checkout, an admin panel with
+    roles, database persistence, a documented REST API and tests.
+
+
+    The hard part was changing foundations between stages without rebuilding the screens
+    each time: going from standalone pages backed by `localStorage` to a typed SPA and,
+    later, from mock data to a real API.
+solucion:
+  - es: >-
+      Una SPA en **React 19 con TypeScript**: 20 rutas (11 de tienda y 9 de
+      administración), layouts separados para la tienda y el panel, y el carrito y la
+      sesión en Context API.
+    en: >-
+      A **React 19 and TypeScript** SPA: 20 routes (11 for the store and 9 for
+      administration), separate layouts for store and panel, and the cart and session in
+      the Context API.
+  - es: >-
+      Una capa de servicios que aísla a las páginas del origen de los datos: un cliente
+      HTTP propio sobre `fetch` (token Bearer, cierre de sesión ante un 401, errores
+      tipados) y un modo simulado sobre `localStorage` que se activa con una variable de
+      entorno.
+    en: >-
+      A service layer that shields pages from where data comes from: a hand-written HTTP
+      client on top of `fetch` (Bearer token, sign-out on a 401, typed errors) and a mock
+      mode on `localStorage` switched on by an environment variable.
+  - es: >-
+      Una **API REST en Spring Boot** con 18 endpoints, errores en un formato único y
+      documentación OpenAPI.
+    en: >-
+      A **Spring Boot REST API** with 18 endpoints, errors in a single format and OpenAPI
+      documentation.
+  - es: >-
+      Autenticación sin estado con **JWT**: tokens de 60 minutos con renovación,
+      contraseñas con BCrypt y un filtro que vuelve a leer el rol desde la base en cada
+      petición.
+    en: >-
+      Stateless authentication with **JWT**: 60-minute tokens with refresh, BCrypt
+      passwords and a filter that re-reads the role from the database on every request.
+  - es: >-
+      Tres roles (cliente, vendedor y administrador), con reglas por rol y método HTTP en
+      la API y rutas protegidas en el cliente.
+    en: >-
+      Three roles (customer, seller and administrator), with rules by role and HTTP method
+      in the API and protected routes on the client.
+  - es: >-
+      Una compra transaccional: valida existencia y stock, descuenta el stock, toma el
+      precio desde la base de datos y guarda la boleta con su detalle en una sola
+      transacción. Si falta stock, responde 409 con un mensaje claro.
+    en: >-
+      A transactional checkout: it validates existence and stock, decrements stock, takes
+      the price from the database and stores the receipt and its lines in a single
+      transaction. If stock runs short it answers 409 with a clear message.
+  - es: >-
+      Un panel de administración con productos y alerta de stock crítico, usuarios con
+      validación de RUN y selector de región y comuna, y el listado de órdenes.
+    en: >-
+      An admin panel with products and a low-stock alert, users with validation of the
+      Chilean national ID (RUN) and a region and district picker, and the order list.
+  - es: >-
+      El despliegue en **Azure**: el frontend en Static Web Apps, la API en App Service
+      y la base en Azure Database for MySQL. Cada push a `main` despliega con GitHub
+      Actions, y el workflow de la API se autentica en Azure con identidad federada
+      (OIDC).
+    en: >-
+      The deployment on **Azure**: the frontend on Static Web Apps, the API on App
+      Service and the database on Azure Database for MySQL. Every push to `main` deploys
+      through GitHub Actions, and the API's workflow signs in to Azure with federated
+      identity (OIDC).
+decisiones:
+  - titulo:
+      es: Las páginas no saben de dónde vienen los datos
+      en: Pages do not know where data comes from
+    texto:
+      es: >-
+        Todas las páginas piden los datos a un servicio por recurso. Con una variable de
+        entorno, esos servicios responden desde `localStorage` imitando las respuestas y
+        los errores de la API, lo que permite desarrollar y probar sin backend.
+      en: >-
+        Every page asks a per-resource service for its data. With an environment
+        variable, those services answer from `localStorage`, mimicking the API's responses
+        and errors, which makes it possible to develop and test with no backend.
+  - titulo:
+      es: El precio y el stock los decide el servidor
+      en: The server decides price and stock
+    texto:
+      es: >-
+        La compra no confía en lo que envía el navegador: el precio se lee de la base de
+        datos y el stock se valida y se descuenta dentro de la misma transacción que
+        guarda la boleta.
+      en: >-
+        Checkout does not trust what the browser sends: the price is read from the
+        database, and stock is validated and decremented inside the same transaction that
+        stores the receipt.
+  - titulo:
+      es: El rol se vuelve a leer en cada petición
+      en: The role is re-read on every request
+    texto:
+      es: >-
+        El token dice quién es la persona, pero el filtro consulta su rol en la base cada
+        vez. La API distingue además entre 401 y 403 y responde ambos en JSON; ante un
+        401, el cliente cierra la sesión.
+      en: >-
+        The token says who the person is, but the filter looks up their role in the
+        database every time. The API also tells 401 from 403 and answers both in JSON; on
+        a 401, the client signs the user out.
+  - titulo:
+      es: Vitest en lugar de lo que proponía la pauta
+      en: Vitest instead of what the brief suggested
+    texto:
+      es: >-
+        La pauta proponía Jasmine con Karma. Usamos Vitest con Testing Library y dejé la
+        justificación por escrito en el documento de cobertura de pruebas.
+      en: >-
+        The brief suggested Jasmine with Karma. We used Vitest with Testing Library and I
+        put the reasoning in writing in the test coverage document.
+arquitectura:
+  nota:
+    es: >-
+      El frontend, la API y la base de datos son tres recursos de Azure separados. La API
+      solo acepta los orígenes que se configuran por variable de entorno.
+    en: >-
+      Frontend, API and database are three separate Azure resources. The API only accepts
+      the origins configured through an environment variable.
+  columnas:
+    - titulo: { es: Cliente, en: Client }
+      nodos:
+        - id: navegador
+          nombre: { es: Navegador, en: Browser }
+          detalle: { es: tienda · panel, en: store · panel }
+          tipo: cliente
+    - titulo: { es: Azure, en: Azure }
+      nodos:
+        - id: swa
+          nombre: { es: Static Web Apps, en: Static Web Apps }
+          detalle: React · Vite
+          tipo: borde
+        - id: api
+          nombre: { es: App Service, en: App Service }
+          detalle: Spring Boot · JWT
+          tipo: computo
+        - id: mysql
+          nombre: { es: Azure MySQL, en: Azure MySQL }
+          detalle: { es: servidor flexible, en: flexible server }
+          tipo: datos
+    - titulo: { es: CI/CD, en: CI/CD }
+      nodos:
+        - id: actions
+          nombre: { es: GitHub Actions, en: GitHub Actions }
+          detalle: build · OIDC
+          tipo: ci
+  enlaces:
+    - { de: navegador, a: swa }
+    - de: navegador
+      a: api
+      etiqueta: { es: REST · JWT, en: REST · JWT }
+    - de: api
+      a: mysql
+      etiqueta: { es: JPA, en: JPA }
+    - { de: actions, a: swa }
+    - { de: actions, a: api }
+resultados:
+  - es: >-
+      Proyecto entregado y presentado, con frontend, API y base de datos desplegados en
+      Azure y despliegue continuo desde GitHub Actions.
+    en: >-
+      Project delivered and presented, with frontend, API and database deployed on Azure
+      and continuous deployment from GitHub Actions.
+  - es: >-
+      108 casos de prueba en el frontend, en 38 archivos, y 10 en el backend: 3 pruebas
+      unitarias de la lógica de compra con Mockito y 7 de integración con MockMvc y H2.
+    en: >-
+      108 test cases on the frontend, across 38 files, and 10 on the backend: 3 unit tests
+      of the checkout logic with Mockito and 7 integration tests with MockMvc and H2.
+  - es: >-
+      En la segunda entrega el equipo reportó 96 % de cobertura de líneas en el frontend.
+    en: >-
+      For the second submission the team reported 96% line coverage on the frontend.
+  - es: >-
+      16 pull requests en el frontend y 7 en el backend, con ramas por integrante,
+      Conventional Commits y una guía de trabajo escrita.
+    en: >-
+      16 pull requests on the frontend and 7 on the backend, with a branch per member,
+      Conventional Commits and a written contribution guide.
+aprendizajes:
+  - es: >-
+      Migrar un sitio multipágina a una SPA con componentes tipados, rutas anidadas y
+      estado global con Context.
+    en: >-
+      Migrating a multi-page site to an SPA with typed components, nested routes and
+      global state in Context.
+  - es: >-
+      JWT de punta a punta: emisión, filtro, vencimiento, la diferencia entre 401 y 403 y
+      la protección de rutas en el cliente.
+    en: >-
+      JWT end to end: issuing, filtering, expiry, the difference between 401 and 403 and
+      route protection on the client.
+  - es: >-
+      Transacciones y consistencia de stock con JPA, y la diferencia entre una prueba
+      unitaria con mocks y una de integración con una base en memoria.
+    en: >-
+      Transactions and stock consistency with JPA, and the difference between a unit test
+      with mocks and an integration test against an in-memory database.
+  - es: >-
+      Desplegar una aplicación web completa en Azure viniendo de AWS: Static Web Apps,
+      App Service, MySQL flexible y OIDC con GitHub Actions, con las restricciones de
+      región de una suscripción de estudiante.
+    en: >-
+      Deploying a full web application to Azure coming from AWS: Static Web Apps, App
+      Service, flexible MySQL and OIDC with GitHub Actions, within the region
+      restrictions of a student subscription.
+  - es: >-
+      Ordenar el trabajo de un equipo con ramas, pull requests y commits convencionales.
+    en: >-
+      Organizing a team's work with branches, pull requests and conventional commits.
+enlaces:
+  - etiqueta: { es: Código del frontend, en: Frontend code }
+    url: https://github.com/fernaanndo/pagina-pasteleria
+    tipo: repo
+  - etiqueta: { es: Código de la API, en: API code }
+    url: https://github.com/fernaanndo/pasteleria-backend
+    tipo: repo
+  - etiqueta: { es: Demo en Azure, en: Demo on Azure }
+    url: https://happy-tree-08e01090f.5.azurestaticapps.net
+    tipo: demo

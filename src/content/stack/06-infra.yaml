@@ -1,0 +1,17 @@
+orden: 6
+area:
+  es: Infraestructura y CI/CD
+  en: Infrastructure and CI/CD
+trabajo:
+  - "Terraform"
+  - "AWS CDK"
+  - "Docker"
+  - "GitHub Actions"
+  - "nginx"
+duoc:
+  - "GitHub Actions"
+  - "OIDC"
+  - "Docker Compose"
+  - "Linux · RHEL"
+personal:
+  - "GitHub Actions"

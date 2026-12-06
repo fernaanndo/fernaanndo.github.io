@@ -1,0 +1,95 @@
+---
+import '@/styles/global.css';
+import archivoUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import monoUrl from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
+import Cabecera from '@/components/Cabecera.astro';
+import Pie from '@/components/Pie.astro';
+import { sitio } from '@/data/sitio';
+import { htmlLang, ogLocale, type Lang, type Texto } from '@/i18n/ui';
+import { otroIdioma, useT } from '@/i18n/utils';
+
+interface Props {
+  lang: Lang;
+  /** Título de la página. Sin él se usa "Nombre · Rol". */
+  titulo?: string;
+  descripcion: string;
+  /** Ruta de esta misma página en cada idioma, para el selector y los hreflang. */
+  alternas: Texto;
+  tipoOg?: 'website' | 'article';
+  /** Las páginas de error no se indexan. */
+  indexar?: boolean;
+}
+
+const { lang, titulo, descripcion, alternas, tipoOg = 'website', indexar = true } = Astro.props;
+const t = useT(lang);
+const otro = otroIdioma(lang);
+
+const tituloCompleto = titulo
+  ? `${titulo} · ${sitio.nombre}`
+  : `${sitio.nombre} · ${sitio.rol[lang]}`;
+const absoluta = (ruta: string) => new URL(ruta, Astro.site).href;
+const canonica = absoluta(alternas[lang]);
+const imagenOg = absoluta(sitio.og[lang]);
+---
+
+<!doctype html>
+<html lang={htmlLang[lang]} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Aplica el tema guardado antes de pintar, para que no parpadee.
+      (function () {
+        try {
+          var tema = localStorage.getItem('tema');
+          if (tema === 'light' || tema === 'dark') {
+            document.documentElement.dataset.theme = tema;
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="author" content={sitio.nombre} />
+    <meta name="generator" content={Astro.generator} />
+    {!indexar && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonica} />
+    <link rel="alternate" hreflang={htmlLang.es} href={absoluta(alternas.es)} />
+    <link rel="alternate" hreflang={htmlLang.en} href={absoluta(alternas.en)} />
+    <link rel="alternate" hreflang="x-default" href={absoluta(alternas.es)} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0a0e0c" />
+    <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoUrl} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content={tipoOg} />
+    <meta property="og:site_name" content={sitio.nombre} />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={imagenOg} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    <meta property="og:locale:alternate" content={ogLocale[otro]} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={tituloCompleto} />
+    <meta name="twitter:description" content={descripcion} />
+    <meta name="twitter:image" content={imagenOg} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a
+      href="#contenido"
+      class="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200]"
+    >
+      {t('saltar.contenido')}
+    </a>
+    <Cabecera lang={lang} alternas={alternas} />
+    <main id="contenido" tabindex="-1" class="outline-none">
+      <slot />
+    </main>
+    <Pie lang={lang} />
+  </body>
+</html>

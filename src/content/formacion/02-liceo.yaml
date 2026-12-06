@@ -1,0 +1,13 @@
+orden: 2
+titulo:
+  es: Técnico de Nivel Medio en Programación
+  en: Technical High School Degree in Programming
+institucion:
+  es: Liceo Industrial de Electrotecnia Ramón Barros Luco
+  en: Liceo Industrial de Electrotecnia Ramón Barros Luco
+periodo:
+  inicio: "2021"
+  fin: "2024"
+estado:
+  es: Egresado
+  en: Completed

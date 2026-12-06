@@ -1,0 +1,78 @@
+---
+import Contacto from '@/components/Contacto.astro';
+import Experiencia from '@/components/Experiencia.astro';
+import FichaDestacada from '@/components/FichaDestacada.astro';
+import Formacion from '@/components/Formacion.astro';
+import Hero from '@/components/Hero.astro';
+import Icono from '@/components/Icono.astro';
+import MatrizStack from '@/components/MatrizStack.astro';
+import Seccion from '@/components/Seccion.astro';
+import { secciones, sitio } from '@/data/sitio';
+import type { Lang } from '@/i18n/ui';
+import { rutas, useT } from '@/i18n/utils';
+import Base from '@/layouts/Base.astro';
+import { proyectosOrdenados } from '@/lib/proyectos';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+
+const todos = await proyectosOrdenados();
+const destacados = todos.filter((p) => p.data.destacado);
+const total = String(todos.length).padStart(2, '0');
+
+// La primera ficha ocupa el ancho completo; si el resto queda impar, la última también.
+const anchas = new Set([0]);
+if (destacados.length > 1 && destacados.length % 2 === 0) anchas.add(destacados.length - 1);
+---
+
+<Base lang={lang} descripcion={sitio.descripcion[lang]} alternas={rutas.inicio}>
+  <Hero lang={lang} />
+
+  <Seccion
+    id={secciones.proyectos[lang]}
+    indice="01"
+    titulo={t('sec.proyectos')}
+    nota={`${String(destacados.length).padStart(2, '0')} ${t('sec.proyectos.nota')} / ${total}`}
+  >
+    <ul class="grid gap-x-6 gap-y-9 md:grid-cols-2">
+      {
+        destacados.map((proyecto, i) => (
+          <li class:list={[anchas.has(i) && 'md:col-span-2']}>
+            <FichaDestacada proyecto={proyecto} numero={i + 1} lang={lang} />
+          </li>
+        ))
+      }
+    </ul>
+    <div class="mt-10 flex justify-end">
+      <a href={rutas.proyectos[lang]} class="btn">
+        {t('sec.proyectos.todos')}
+        <span class="text-faint">({total})</span>
+        <Icono nombre="flecha" tam={16} class="arrow" />
+      </a>
+    </div>
+  </Seccion>
+
+  <div class="border-t border-line">
+    <Seccion id={secciones.experiencia[lang]} indice="02" titulo={t('sec.experiencia')}>
+      <Experiencia lang={lang} />
+    </Seccion>
+  </div>
+
+  <div class="border-t border-line">
+    <Seccion id={secciones.stack[lang]} indice="03" titulo={t('sec.stack')}>
+      <MatrizStack lang={lang} />
+    </Seccion>
+  </div>
+
+  <div class="border-t border-line">
+    <Seccion id={secciones.formacion[lang]} indice="04" titulo={t('sec.formacion')}>
+      <Formacion lang={lang} />
+    </Seccion>
+  </div>
+
+  <Contacto lang={lang} />
+</Base>

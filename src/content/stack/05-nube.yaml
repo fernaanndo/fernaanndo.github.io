@@ -1,0 +1,26 @@
+orden: 5
+area:
+  es: Nube
+  en: Cloud
+trabajo:
+  - "AWS Amplify"
+  - "ECS Fargate"
+  - "AWS Lambda"
+  - "API Gateway"
+  - "RDS · Aurora"
+  - "S3"
+  - "CloudFront"
+  - "AWS WAF"
+  - "Cognito"
+  - "SES"
+  - "IAM"
+  - "Google Cloud (OAuth, APIs)"
+duoc:
+  - "Azure Static Web Apps"
+  - "Azure App Service"
+  - "Azure Database for MySQL"
+  - "Oracle Cloud · Autonomous Database"
+  - "Vercel"
+personal:
+  - "Azure Functions"
+  - "GitHub Pages"

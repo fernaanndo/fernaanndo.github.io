@@ -1,0 +1,4 @@
+#!/bin/sh
+# Antes de cada commit: que no entren secretos ni nombres que deben quedar anónimos.
+# Revisa los archivos del repositorio (dist/ no se versiona). Se activa con `pnpm install`.
+exec node scripts/verificar-anonimato.mjs --sin-dist

@@ -1,0 +1,431 @@
+---
+import Diagrama from '@/components/Diagrama.astro';
+import Icono from '@/components/Icono.astro';
+import type { Lang } from '@/i18n/ui';
+import { enLinea, periodoTexto, rutaProyecto, rutas, useT } from '@/i18n/utils';
+import Base from '@/layouts/Base.astro';
+import { colorEstado, type Proyecto } from '@/lib/proyectos';
+
+interface Props {
+  lang: Lang;
+  proyecto: Proyecto;
+  anterior?: Proyecto | undefined;
+  siguiente?: Proyecto | undefined;
+}
+
+const { lang, proyecto, anterior, siguiente } = Astro.props;
+const t = useT(lang);
+const d = proyecto.data;
+
+const alternas = { es: rutaProyecto(d.ruta, 'es'), en: rutaProyecto(d.ruta, 'en') };
+const tipos = d.tipos.map((tipo) => t(`tipo.${tipo}`)).join(' · ');
+
+// Las secciones se numeran solas según cuáles tenga cada ficha.
+let n = 0;
+const num = () => String(++n).padStart(2, '0');
+// En el YAML los párrafos se separan con una línea en blanco dentro de un bloque `>-`.
+const parrafos = (texto: string) =>
+  texto
+    .split(/\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+---
+
+<Base
+  lang={lang}
+  titulo={d.titulo[lang]}
+  descripcion={d.resumen[lang]}
+  alternas={alternas}
+  tipoOg="article"
+>
+  <article class="relative isolate">
+    <div class="bg-dots absolute inset-x-0 top-0 -z-10 h-80" aria-hidden="true"></div>
+
+    <header class="wrap pt-10 pb-12 md:pt-14 md:pb-16">
+      <a
+        href={rutas.proyectos[lang]}
+        class="label link inline-flex items-center gap-2 no-underline hover:underline"
+      >
+        <Icono nombre="flecha-izquierda" tam={14} />
+        {t('ficha.volver')}
+      </a>
+
+      <p class="label mt-10">
+        <span class="text-accent">{t(`origen.${d.origen}`)}</span>
+        <span aria-hidden="true"> / </span>
+        {tipos}
+      </p>
+
+      <h1
+        class="mt-4 max-w-[20ch] text-[clamp(2.1rem,6.4vw,4.75rem)] leading-[0.96] font-extrabold tracking-[-0.035em]"
+        style={`view-transition-name: titulo-${proyecto.id}`}
+      >
+        {d.titulo[lang]}
+      </h1>
+
+      <p class="mt-7 max-w-[58ch] text-[clamp(1.075rem,1.7vw,1.3rem)] leading-snug text-soft">
+        {d.resumen[lang]}
+      </p>
+
+      <dl class="frame ticks mt-12 grid sm:grid-cols-2 lg:grid-cols-4">
+        <div class="dato">
+          <dt class="label">{t('ficha.rol')}</dt>
+          <dd>{d.rol[lang]}</dd>
+        </div>
+        <div class="dato">
+          <dt class="label">{t('ficha.periodo')}</dt>
+          <dd>{periodoTexto(d.periodo, lang, t('ficha.actualidad'))}</dd>
+        </div>
+        <div class="dato">
+          <dt class="label">{t('ficha.estado')}</dt>
+          <dd class="flex items-center gap-2">
+            <span class="led" style={`--led: ${colorEstado(d.estado)}`} aria-hidden="true"></span>
+            {t(`estado.${d.estado}`)}
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="label">{t('ficha.equipo')}</dt>
+          <dd>{d.equipo ? d.equipo[lang] : '—'}</dd>
+        </div>
+      </dl>
+
+      {
+        d.anonimizado && (
+          <p class="mono mt-5 flex max-w-[78ch] items-start gap-2.5 text-faint">
+            <span class="mt-px text-warn" aria-hidden="true">
+              //
+            </span>
+            {t('ficha.confidencial')}
+          </p>
+        )
+      }
+    </header>
+
+    <div class="border-t border-line">
+      <div class="wrap">
+        <section class="bloque">
+          <h2 class="bloque-titulo">
+            <span class="label text-accent" aria-hidden="true">{num()}</span>
+            {t('ficha.contexto')}
+          </h2>
+          <div class="prosa">
+            {parrafos(d.contexto[lang]).map((p) => <p set:html={enLinea(p)} />)}
+          </div>
+        </section>
+
+        <section class="bloque">
+          <h2 class="bloque-titulo">
+            <span class="label text-accent" aria-hidden="true">{num()}</span>
+            {t('ficha.problema')}
+          </h2>
+          <div class="prosa">
+            {parrafos(d.problema[lang]).map((p) => <p set:html={enLinea(p)} />)}
+          </div>
+        </section>
+
+        <section class="bloque">
+          <h2 class="bloque-titulo">
+            <span class="label text-accent" aria-hidden="true">{num()}</span>
+            {t('ficha.solucion')}
+          </h2>
+          <ul class="lista">
+            {
+              d.solucion.map((item) => (
+                <li>
+                  <span class="mono text-accent" aria-hidden="true">
+                    ›
+                  </span>
+                  <p set:html={enLinea(item[lang])} />
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    {
+      d.arquitectura && (
+        <section class="border-t border-line">
+          <div class="wrap py-12 md:py-16">
+            <h2 class="bloque-titulo mb-9">
+              <span class="label text-accent" aria-hidden="true">
+                {num()}
+              </span>
+              {t('ficha.arquitectura')}
+            </h2>
+            <Diagrama datos={d.arquitectura} lang={lang} titulo={d.titulo[lang]} />
+          </div>
+        </section>
+      )
+    }
+
+    <div class="border-t border-line">
+      <div class="wrap">
+        {
+          d.decisiones.length > 0 && (
+            <section class="bloque">
+              <h2 class="bloque-titulo">
+                <span class="label text-accent" aria-hidden="true">
+                  {num()}
+                </span>
+                {t('ficha.decisiones')}
+              </h2>
+              <ol class="flex flex-col">
+                {d.decisiones.map((decision, i) => (
+                  <li class="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-t border-line py-5 first:border-t-0 first:pt-0 last:pb-0">
+                    <span class="mono pt-0.5 text-faint" aria-hidden="true">
+                      {String.fromCharCode(97 + i)}.
+                    </span>
+                    <div>
+                      <h3 class="stretch-normal text-[1.075rem] leading-snug font-semibold tracking-normal">
+                        {decision.titulo[lang]}
+                      </h3>
+                      <p class="mt-2 text-soft" set:html={enLinea(decision.texto[lang])} />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )
+        }
+
+        <section class="bloque">
+          <h2 class="bloque-titulo">
+            <span class="label text-accent" aria-hidden="true">{num()}</span>
+            {t('ficha.stack')}
+          </h2>
+          <dl class="flex flex-col">
+            {
+              d.stack.map((grupo) => (
+                <div class="grid gap-x-6 gap-y-2 border-t border-line py-4 first:border-t-0 first:pt-0 last:pb-0 sm:grid-cols-[10rem_minmax(0,1fr)]">
+                  <dt class="label pt-1">{grupo.grupo[lang]}</dt>
+                  <dd>
+                    <ul class="flex flex-wrap gap-1.5">
+                      {grupo.items.map((item) => (
+                        <li class="chip">{item}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </section>
+
+        {
+          d.resultados.length > 0 && (
+            <section class="bloque">
+              <h2 class="bloque-titulo">
+                <span class="label text-accent" aria-hidden="true">
+                  {num()}
+                </span>
+                {t('ficha.resultados')}
+              </h2>
+              <ul class="lista">
+                {d.resultados.map((item) => (
+                  <li>
+                    <span class="mono text-accent" aria-hidden="true">
+                      ›
+                    </span>
+                    <p set:html={enLinea(item[lang])} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          d.aprendizajes.length > 0 && (
+            <section class="bloque">
+              <h2 class="bloque-titulo">
+                <span class="label text-accent" aria-hidden="true">
+                  {num()}
+                </span>
+                {t('ficha.aprendizajes')}
+              </h2>
+              <ul class="lista">
+                {d.aprendizajes.map((item) => (
+                  <li>
+                    <span class="mono text-accent" aria-hidden="true">
+                      ›
+                    </span>
+                    <p set:html={enLinea(item[lang])} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          d.enlaces.length > 0 && (
+            <section class="bloque">
+              <h2 class="bloque-titulo">
+                <span class="label text-accent" aria-hidden="true">
+                  {num()}
+                </span>
+                {t('ficha.enlaces')}
+              </h2>
+              <ul class="flex flex-wrap gap-3">
+                {d.enlaces.map((enlace) => (
+                  <li>
+                    <a href={enlace.url} class="btn" rel="noopener">
+                      {enlace.tipo === 'repo' && <Icono nombre="github" tam={16} />}
+                      {enlace.etiqueta[lang]}
+                      <Icono nombre="flecha-diagonal" tam={14} class="arrow" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </div>
+    </div>
+
+    <nav
+      class="border-t border-line"
+      aria-label={t('ficha.otros')}
+    >
+      <div class="wrap grid sm:grid-cols-2">
+        {
+          anterior ? (
+            <a
+              href={rutaProyecto(anterior.data.ruta, lang)}
+              class="group flex flex-col gap-2 py-8 sm:border-r sm:border-line sm:pr-8"
+            >
+              <span class="label flex items-center gap-2">
+                <Icono nombre="flecha-izquierda" tam={13} />
+                {t('ficha.anterior')}
+              </span>
+              <span class="stretch-display text-xl leading-tight font-bold tracking-tight transition-colors group-hover:text-accent">
+                {anterior.data.titulo[lang]}
+              </span>
+            </a>
+          ) : (
+            <span class="hidden sm:block sm:border-r sm:border-line" />
+          )
+        }
+        {
+          siguiente && (
+            <a
+              href={rutaProyecto(siguiente.data.ruta, lang)}
+              class="group flex flex-col gap-2 border-t border-line py-8 sm:items-end sm:border-t-0 sm:pl-8 sm:text-right"
+            >
+              <span class="label flex items-center gap-2">
+                {t('ficha.siguiente')}
+                <Icono nombre="flecha" tam={13} />
+              </span>
+              <span class="stretch-display text-xl leading-tight font-bold tracking-tight transition-colors group-hover:text-accent">
+                {siguiente.data.titulo[lang]}
+              </span>
+            </a>
+          )
+        }
+      </div>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .dato {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.1rem 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.975rem;
+    line-height: 1.4;
+  }
+
+  .dato:first-child {
+    border-top: 0;
+  }
+
+  @media (min-width: 40rem) {
+    .dato:nth-child(2) {
+      border-top: 0;
+    }
+
+    .dato:nth-child(even) {
+      border-left: 1px solid var(--line);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .dato {
+      border-top: 0;
+      border-left: 1px solid var(--line);
+    }
+
+    .dato:first-child {
+      border-left: 0;
+    }
+  }
+
+  .bloque {
+    display: grid;
+    gap: 1.25rem 2.5rem;
+    padding-block: 3rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .bloque:first-child {
+    border-top: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .bloque {
+      grid-template-columns: 13rem minmax(0, 1fr);
+      padding-block: 4rem;
+    }
+  }
+
+  .bloque-titulo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    align-self: start;
+    font-size: clamp(1.2rem, 2vw, 1.45rem);
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  /* Solo en los bloques de dos columnas: el título acompaña al texto en su propia columna.
+     Fuera de ellos (arquitectura) quedaría flotando encima del diagrama. */
+  @media (min-width: 48rem) {
+    .bloque > .bloque-titulo {
+      position: sticky;
+      top: 5.5rem;
+    }
+  }
+
+  .prosa {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    max-width: 68ch;
+    color: var(--ink-soft);
+  }
+
+  .prosa > :first-child {
+    font-size: 1.125rem;
+    color: var(--ink);
+  }
+
+  .lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    max-width: 70ch;
+  }
+
+  .lista > li {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr);
+    column-gap: 0.6rem;
+    color: var(--ink-soft);
+  }
+</style>

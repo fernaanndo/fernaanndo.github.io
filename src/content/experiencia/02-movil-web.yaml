@@ -1,0 +1,72 @@
+orden: 2
+cargo:
+  es: Desarrollador móvil y web · Automatización
+  en: Mobile & Web Developer · Automation
+organizacion:
+  es: Corporación SOFOFA · red de liceos técnico-profesionales
+  en: Corporación SOFOFA · network of technical high schools
+lugar:
+  es: Santiago, Chile · híbrido
+  en: Santiago, Chile · hybrid
+periodo:
+  inicio: "2025-03"
+  fin: "2026-04"
+resumen:
+  es: >-
+    Mi primer cargo en la corporación: desarrollé aplicaciones móviles y web para sus
+    áreas internas, automaticé procesos que se hacían a mano y di soporte técnico.
+  en: >-
+    My first role at the corporation: I built mobile and web applications for its internal
+    teams, automated processes that were done by hand and provided technical support.
+logros:
+  - texto:
+      es: >-
+        Diseñé y desarrollé una **app móvil de asistencia** en Flutter para Android, con
+        su API en Express y MySQL, y la desplegué en AWS Elastic Beanstalk.
+      en: >-
+        Designed and built a **mobile attendance app** in Flutter for Android, with its
+        Express and MySQL API, and deployed it on AWS Elastic Beanstalk.
+    proyecto: app-asistencia
+  - texto:
+      es: >-
+        Desarrollé casi completa la **plataforma web de una red de makerspaces
+        escolares**: modelo de datos, autenticación y roles, API e interfaz, y la migré
+        de Supabase a AWS.
+      en: >-
+        Built nearly all of a **school makerspace network's web platform**: data model,
+        authentication and roles, API and interface, and migrated it from Supabase to
+        AWS.
+    proyecto: red-makerspaces
+  - texto:
+      es: >-
+        Automaticé la revisión diaria de **licitaciones públicas** con Python: el script
+        consulta la API del portal de compras del Estado, filtra por palabras clave y
+        envía un reporte en Excel por correo con Amazon SES.
+      en: >-
+        Automated the daily review of **public tenders** with Python: the script queries
+        the state procurement portal's API, filters by keywords and emails an Excel report
+        through Amazon SES.
+  - texto:
+      es: >-
+        Automaticé procesos internos con n8n, integrando APIs externas para reducir el
+        trabajo manual.
+      en: >-
+        Automated internal processes with n8n, integrating external APIs to cut down
+        manual work.
+  - texto:
+      es: >-
+        Di soporte técnico: diagnóstico, reparación de equipos y actualización de
+        software.
+      en: >-
+        Provided technical support: diagnostics, hardware repairs and software upgrades.
+stack:
+  - Flutter
+  - Dart
+  - Node.js
+  - Express
+  - MySQL
+  - Next.js
+  - TypeScript
+  - Python
+  - n8n
+  - AWS

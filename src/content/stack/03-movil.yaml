@@ -1,0 +1,15 @@
+orden: 3
+area:
+  es: Móvil
+  en: Mobile
+trabajo:
+  - "Flutter"
+  - "Dart"
+duoc:
+  - "Kotlin"
+  - "Room"
+personal:
+  - "Flutter"
+  - "Bloc"
+  - "Riverpod"
+  - "React Native · Expo"
