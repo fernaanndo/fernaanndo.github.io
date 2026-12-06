@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fernaanndo.github.io/sitemap-index.xml
+Sitemap: https://fernaanndo.dev/sitemap-index.xml

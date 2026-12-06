@@ -2,7 +2,11 @@
 
 Portafolio de Fernando Catalán: desarrollo web y móvil, backend y despliegues en la nube.
 Sitio estático hecho con [Astro](https://astro.build), en español e inglés, publicado en
-GitHub Pages.
+GitHub Pages con el dominio propio [fernaanndo.dev](https://fernaanndo.dev).
+
+El dominio se configura en Settings → Pages del repositorio, con origen «GitHub Actions»; no
+hay archivo `CNAME`. Si cambia, hay que actualizar `SITIO` en `astro.config.mjs`,
+`public/robots.txt` y `scripts/og.html`, y volver a generar las imágenes OG y el CV.
 
 ## Requisitos
 

@@ -1,7 +1,8 @@
 # Portafolio de Fernando Catalán
 
 Sitio estático en Astro 7, bilingüe (español en la raíz, inglés bajo `/en/`), publicado
-en GitHub Pages como sitio de usuario. El repositorio es público.
+en GitHub Pages como sitio de usuario, con el dominio propio `fernaanndo.dev`. El
+repositorio es público.
 
 ## Comandos
 
